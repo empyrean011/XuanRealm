@@ -31,6 +31,11 @@ window.serverDashboard = {
         const sortButton = document.getElementById("sortButton");
         const shownCount = document.getElementById("shownCount");
         const activeFilters = document.querySelectorAll("[data-filter]");
+        const communitySelector = document.getElementById("communitySelector");
+        const communityOptions = document.getElementById("communityOptions");
+        const currentCommunityName = document.getElementById("currentCommunityName");
+        const currentCommunityDot = document.getElementById("currentCommunityDot");
+        const currentCommunityCount = document.getElementById("currentCommunityCount");
         let currentCommunity = "all";
         let ascending = false;
         let toastTimer;
@@ -363,13 +368,30 @@ window.serverDashboard = {
 
         const setCommunity = (community) => {
             currentCommunity = community;
+            const communityName = community === "all" ? "全部社区" : community;
+            currentCommunityName.textContent = communityName;
+            currentCommunityDot.className = `community-dot ${community === "all" ? "dot-all" : community.toLocaleLowerCase()}`;
+            currentCommunityDot.textContent = community === "all" ? "✳" : community.charAt(0);
+            communitySelector.setAttribute("aria-label", `当前筛选：${communityName}。展开社区选项`);
             activeFilters.forEach((filter) => {
                 const selected = filter.dataset.filter === community;
-                filter.classList.toggle("active", selected && filter.classList.contains("filter-tab"));
-                filter.classList.toggle("selected", selected && filter.classList.contains("community-link"));
+                filter.classList.toggle("selected", selected);
                 filter.setAttribute("aria-pressed", selected.toString());
+                if (communityOptions.contains(filter)) filter.hidden = selected;
             });
+            const selectedCount = community === "all"
+                ? grid.querySelectorAll(".server-card").length
+                : grid.querySelectorAll(`.server-card[data-community="${community}"]`).length;
+            currentCommunityCount.textContent = selectedCount.toString();
             updateCards();
+        };
+
+        const setCommunityOptionsOpen = (isOpen) => {
+            communitySelector.setAttribute("aria-expanded", isOpen.toString());
+            communitySelector.setAttribute("aria-label", `当前筛选：${currentCommunityName.textContent}。${isOpen ? "收起" : "展开"}社区选项`);
+            communityOptions.classList.toggle("is-open", isOpen);
+            communityOptions.setAttribute("aria-hidden", (!isOpen).toString());
+            communityOptions.inert = !isOpen;
         };
 
         const sortCards = () => {
@@ -399,6 +421,7 @@ window.serverDashboard = {
             document.querySelectorAll('[data-community-count="all"]').forEach((element) => {
                 element.textContent = totalCount.toString();
             });
+            currentCommunityCount.textContent = (currentCommunity === "all" ? totalCount : countFor(currentCommunity).length).toString();
             document.getElementById("totalServerCount").textContent = totalCount.toString();
             document.getElementById("visibleCount").textContent = totalCount.toString();
         };
@@ -557,7 +580,23 @@ window.serverDashboard = {
         };
 
         activeFilters.forEach((filter) => {
-            filter.addEventListener("click", () => setCommunity(filter.dataset.filter));
+            filter.addEventListener("click", () => {
+                setCommunity(filter.dataset.filter);
+                if (communityOptions.contains(filter)) setCommunityOptionsOpen(false);
+            });
+        });
+
+        communitySelector.addEventListener("click", () => {
+            setCommunityOptionsOpen(communitySelector.getAttribute("aria-expanded") !== "true");
+        });
+        document.addEventListener("click", (event) => {
+            if (!communitySelector.parentElement.contains(event.target)) setCommunityOptionsOpen(false);
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && communitySelector.getAttribute("aria-expanded") === "true") {
+                setCommunityOptionsOpen(false);
+                communitySelector.focus();
+            }
         });
 
         searchInput.addEventListener("input", updateCards);

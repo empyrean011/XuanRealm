@@ -60,11 +60,17 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .side-link:hover, .side-link.active { background: #1c201d; color: #e7eedb; }
 .side-link.active { border-color: #30362a; }
 .side-link.active svg { color: var(--accent); }
-.nav-count { margin-left: auto; color: #7d8580; font: 11px "DM Mono", monospace; }
 .community-heading { display: flex; align-items: center; justify-content: space-between; }
-.community-nav { display: grid; gap: 4px; margin-top: 12px; }
+.community-nav { display: grid; margin-top: 12px; }
 .community-link { display: flex; width: 100%; min-height: 38px; align-items: center; gap: 10px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #a0a5a2; text-align: left; font-size: 12px; cursor: pointer; transition: .18s; }
 .community-link:hover, .community-link.selected { background: #1b1e1e; color: #eef0e9; }
+.community-selector { position: relative; z-index: 1; }
+.community-selector > span:nth-child(2) { flex: 1; }
+.community-selector::after { display: block; width: 7px; height: 7px; flex: 0 0 7px; margin-left: 2px; border-right: 1px solid #838b85; border-bottom: 1px solid #838b85; content: ""; transform: rotate(45deg) translateY(-2px); transition: transform .18s; }
+.community-selector[aria-expanded="true"]::after { transform: rotate(225deg) translate(-2px, -1px); }
+.community-options { display: grid; gap: 4px; max-height: 0; overflow: hidden; opacity: 0; padding-top: 0; visibility: hidden; transition: max-height .24s ease, opacity .18s ease, padding-top .24s ease, visibility .24s; }
+.community-options.is-open { max-height: 300px; opacity: 1; padding-top: 4px; visibility: visible; }
+.community-options .community-link[hidden] { display: none; }
 .community-dot { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 6px; font: 700 10px Manrope, sans-serif; }
 .dot-all { background: #252b20; color: var(--accent); font-size: 13px; }
 .community-dot.exg, .community-pill.exg { background: #292a20; color: #d3dc83; }
@@ -109,7 +115,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .page-description { margin: 9px 0 0; color: #878e8a; font-size: 12px; }
 
 .servers-section { min-height: 400px; }
-.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .section-title-row { display: flex; align-items: center; gap: 9px; }
 .section-title-row h2 { margin: 0; color: #ebede7; font: 600 17px Manrope, "Microsoft YaHei", sans-serif; letter-spacing: -.2px; }
 .section-count { display: grid; min-width: 20px; height: 19px; place-items: center; padding: 0 5px; border: 1px solid #343a35; border-radius: 5px; color: #a7b394; font: 10px "DM Mono", monospace; }
@@ -131,13 +137,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .sort-button svg { width: 14px; height: 14px; color: #7b837e; }
 .sort-button .sort-chevron { width: 12px; height: 12px; margin-left: 1px; transition: transform .18s; }
 .sort-button.ascending .sort-chevron { transform: rotate(180deg); }
-.filter-row { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 14px; border-bottom: 1px solid var(--line); }
-.filter-tabs { display: flex; align-items: center; gap: 19px; }
-.filter-tab { display: flex; align-items: center; gap: 6px; height: 33px; padding: 0 0 9px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: #828984; font-size: 10px; cursor: pointer; transition: color .18s; }
-.filter-tab span { color: #5f6862; font: 9px "DM Mono", monospace; }
-.filter-tab:hover, .filter-tab.active { border-bottom-color: var(--accent); color: #e0e5d7; }
-.filter-tab.active span { color: #adc579; }
-.updated-label { display: flex; align-items: center; gap: 7px; padding-bottom: 10px; color: #9aa29c; font-size: 11px; }
+.updated-label { display: flex; flex: 1 1 180px; min-width: 0; align-items: center; justify-content: center; gap: 7px; color: #9aa29c; font-size: 11px; text-align: center; }
 .updated-label > span { display: flex; align-items: center; gap: 7px; }
 .updated-label .live-dot { width: 6px; height: 6px; }
 .status-error-dot { width: 6px; height: 6px; border-radius: 50%; background: #d78376; box-shadow: 0 0 8px rgba(215, 131, 118, .3); }
@@ -256,7 +256,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .sidebar { width: 70px; align-items: center; padding-right: 9px; padding-left: 9px; }
     .brand { margin: 0 0 43px; }
     .brand-name, .sidebar-label, .side-link:not(.active), .side-link.active { font-size: 0; }
-    .sidebar-label, .community-nav, .sidebar-status, .profile-copy, .profile-more, .nav-count { display: none; }
+    .sidebar-label, .community-nav, .sidebar-status, .profile-copy, .profile-more { display: none; }
     .side-nav { width: 100%; margin-top: 0; }
     .side-link { justify-content: center; padding: 0; }
     .side-link.active { font-size: 0; }
@@ -279,10 +279,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .section-heading { display: block; }
     .server-tools { margin-top: 13px; }
     .search-box { flex: 1; width: auto; }
-    .filter-row { margin-top: 15px; }
-    .filter-tabs { gap: 12px; overflow-x: auto; }
-    .filter-tab { flex: 0 0 auto; }
-    .updated-label { display: none; }
+    .updated-label { justify-content: flex-start; margin-top: 8px; font-size: 9px; text-align: left; }
     .server-grid { gap: 9px; }
     .card-cover { height: 82px; padding: 10px; }
     .favorites-grid .favorite-map-card .card-cover { height: 120px; }
@@ -307,7 +304,6 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .demo-badge { padding: 5px 6px; }
     .topbar-actions { gap: 7px; }
     .welcome-row { gap: 8px; }
-    .filter-tabs { gap: 9px; }
     .server-grid { grid-template-columns: 1fr; }
     .card-cover { height: 100px; }
     .card-content h3 { font-size: 12px; }
