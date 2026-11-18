@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+.vs/
+
+# Visual Studio
+*.user
+*.suo
+
+# Secrets
+.env
+.env.*
+
+# System
+.DS_Store
+Thumbs.db
