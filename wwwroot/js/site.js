@@ -567,7 +567,7 @@ window.serverDashboard = {
                     .map((result) => result.community);
 
                 if (failedCommunities.length > 0) {
-                    updatedLabel.innerHTML = `<span class="status-error-dot"></span>${failedCommunities.join("、")} 社区数据更新失败`;
+                    updatedLabel.innerHTML = `<span class="status-error-dot"></span>社区服务器数据更新失败`;
                     return;
                 }
 
