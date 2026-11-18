@@ -203,21 +203,25 @@
         <section id="loginOptions">
             <div class="login-eyebrow">WELCOME BACK</div>
             <h2 id="loginDialogTitle">登录 XuanRealm</h2>
-            <p class="login-description">选择一个账户继续。授权将在新标签页中安全完成。</p>
+            <p class="login-description">选择一个账户，授权将在新网页中安全完成。</p>
             <div class="login-provider-list">
                 <button class="login-provider-button" id="steamLoginButton" type="button">
-                    <span class="provider-icon steam-icon" aria-hidden="true">S</span>
+                    <span class="provider-icon steam-icon" aria-hidden="true">
+                        <img src="/images/steam.png" alt="" />
+                    </span>
                     <span class="provider-copy"><strong>使用 Steam 登录</strong><small>通过 Steam 安全验证</small></span>
                     <span class="provider-arrow" aria-hidden="true">↗</span>
                 </button>
                 <button class="login-provider-button" id="discordLoginButton" type="button">
-                    <span class="provider-icon discord-icon" aria-hidden="true">D</span>
+                    <span class="provider-icon discord-icon" aria-hidden="true">
+                        <img src="/images/discord.png" alt="" />
+                    </span>
                     <span class="provider-copy"><strong>使用 Discord 登录</strong><small>通过 Discord 安全验证</small></span>
                     <span class="provider-arrow" aria-hidden="true">↗</span>
                 </button>
             </div>
             <p class="login-dialog-status" id="loginDialogStatus" role="status" aria-live="polite"></p>
-            <p class="login-privacy">授权完成后，登录状态会返回此网页。</p>
+            <p class="login-privacy">授权完成后，将会返回此网页。</p>
         </section>
         <section class="account-panel" id="accountPanel" hidden>
             <div class="login-eyebrow">ACCOUNT</div>

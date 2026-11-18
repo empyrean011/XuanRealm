@@ -224,9 +224,10 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .login-provider-button { display: flex; width: 100%; min-height: 62px; align-items: center; gap: 12px; padding: 10px 13px; border: 1px solid #343b36; border-radius: 7px; background: #1c201e; color: #e3e7e0; text-align: left; cursor: pointer; transition: background .18s, border-color .18s, transform .18s; }
 .login-provider-button:hover:not(:disabled) { transform: translateY(-1px); border-color: #63764b; background: #222820; }
 .login-provider-button:disabled { color: #777e79; cursor: not-allowed; }
-.provider-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 8px; font: 700 15px Manrope, sans-serif; }
+.provider-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 8px; }
+.provider-icon img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .steam-icon { background: #283543; color: #a9c8df; }
-.discord-icon { background: #30304a; color: #b6baff; }
+.discord-icon { background: #5865f2; color: #fff; }
 .provider-copy { display: grid; gap: 4px; }
 .provider-copy strong { font-size: 12px; font-weight: 600; }
 .provider-copy small { color: #7d8580; font-size: 10px; }
