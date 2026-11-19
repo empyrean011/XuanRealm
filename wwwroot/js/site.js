@@ -500,7 +500,7 @@ window.serverDashboard = {
             breadcrumbTitle.textContent = showFavorites ? "我的收藏" : "服务器总览";
             if (showFavorites) renderFavorites();
             translateDocument();
-            document.title = `${translate(showFavorites ? "我的收藏" : "服务器总览")} - XuanRealm`;
+            document.title = "玄域 - XuanRealm";
 
             if (currentPage !== nextPage) {
                 currentPage = nextPage;
