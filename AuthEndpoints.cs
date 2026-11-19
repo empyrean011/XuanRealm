@@ -74,7 +74,8 @@ public static partial class AuthEndpoints
 
             await context.ChallengeAsync("Discord", new AuthenticationProperties
             {
-                RedirectUri = "/auth/complete"
+                RedirectUri = "/auth/complete",
+                IsPersistent = true
             });
         });
 

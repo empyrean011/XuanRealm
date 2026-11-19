@@ -33,6 +33,8 @@ window.serverDashboard = {
         const activeFilters = document.querySelectorAll("[data-filter]");
         const communitySelector = document.getElementById("communitySelector");
         const communityOptions = document.getElementById("communityOptions");
+        const sidebar = communitySelector.closest(".sidebar");
+        const sidebarBottom = sidebar.querySelector(".sidebar-bottom");
         const currentCommunityName = document.getElementById("currentCommunityName");
         const currentCommunityDot = document.getElementById("currentCommunityDot");
         const currentCommunityCount = document.getElementById("currentCommunityCount");
@@ -150,12 +152,14 @@ window.serverDashboard = {
                 return;
             }
 
-            const authTab = existingTab || window.open(`/auth/${provider}`, "_blank");
+            const loginUrl = `/auth/${provider}`;
+            const authTab = existingTab || window.open(loginUrl, "_blank");
             if (!authTab) {
                 loginDialogStatus.textContent = "新标签页未能打开，请允许浏览器弹出窗口后重试。";
                 return;
             }
             authTab.opener = null;
+            if (existingTab) authTab.location.href = loginUrl;
             loginDialogStatus.textContent = "请在新标签页完成登录，成功后此页面会自动更新。";
 
             const deadline = Date.now() + 120_000;
@@ -392,6 +396,14 @@ window.serverDashboard = {
             communityOptions.classList.toggle("is-open", isOpen);
             communityOptions.setAttribute("aria-hidden", (!isOpen).toString());
             communityOptions.inert = !isOpen;
+            if (isOpen) {
+                const sidebarRect = sidebar.getBoundingClientRect();
+                const optionsTop = communityOptions.getBoundingClientRect().top;
+                const availableHeight = sidebarRect.bottom - 16 - sidebarBottom.getBoundingClientRect().height - optionsTop - 8;
+                communityOptions.style.maxHeight = `${Math.max(0, Math.min(300, availableHeight))}px`;
+            } else {
+                communityOptions.style.maxHeight = "0px";
+            }
         };
 
         const sortCards = () => {
@@ -589,6 +601,9 @@ window.serverDashboard = {
         communitySelector.addEventListener("click", () => {
             setCommunityOptionsOpen(communitySelector.getAttribute("aria-expanded") !== "true");
         });
+        window.addEventListener("resize", () => {
+            if (communitySelector.getAttribute("aria-expanded") === "true") setCommunityOptionsOpen(true);
+        });
         document.addEventListener("click", (event) => {
             if (!communitySelector.parentElement.contains(event.target)) setCommunityOptionsOpen(false);
         });
@@ -688,7 +703,7 @@ window.serverDashboard = {
             }
 
             authTab.location.href = "https://discord.com/login";
-            loginDialogStatus.textContent = "当前为 Discord 登录页预览；配置 OAuth 后才能登录 XuanRealm。";
+            loginDialogStatus.textContent = "请在新标签页完成登录，成功后此页面会自动更新";
         });
 
         document.getElementById("logoutButton").addEventListener("click", async () => {
