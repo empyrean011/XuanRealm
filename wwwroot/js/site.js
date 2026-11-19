@@ -616,10 +616,14 @@ window.serverDashboard = {
             communityOptions.setAttribute("aria-hidden", (!isOpen).toString());
             communityOptions.inert = !isOpen;
             if (isOpen) {
-                const sidebarRect = sidebar.getBoundingClientRect();
-                const optionsTop = communityOptions.getBoundingClientRect().top;
-                const availableHeight = sidebarRect.bottom - 16 - sidebarBottom.getBoundingClientRect().height - optionsTop - 8;
-                communityOptions.style.maxHeight = `${Math.max(0, Math.min(300, availableHeight))}px`;
+                if (window.matchMedia("(max-width: 620px)").matches) {
+                    communityOptions.style.maxHeight = `${Math.min(300, window.innerHeight * 0.55)}px`;
+                } else {
+                    const sidebarRect = sidebar.getBoundingClientRect();
+                    const optionsTop = communityOptions.getBoundingClientRect().top;
+                    const availableHeight = sidebarRect.bottom - 16 - sidebarBottom.getBoundingClientRect().height - optionsTop - 8;
+                    communityOptions.style.maxHeight = `${Math.max(0, Math.min(300, availableHeight))}px`;
+                }
             } else {
                 communityOptions.style.maxHeight = "0px";
             }
@@ -824,11 +828,20 @@ window.serverDashboard = {
         communitySelector.addEventListener("click", () => {
             setCommunityOptionsOpen(communitySelector.getAttribute("aria-expanded") !== "true");
         });
+        document.querySelector('.side-link[href="#communities"]').addEventListener("click", (event) => {
+            if (!window.matchMedia("(max-width: 620px)").matches) return;
+            event.preventDefault();
+            setCommunityOptionsOpen(true);
+            communitySelector.focus();
+        });
         window.addEventListener("resize", () => {
             if (communitySelector.getAttribute("aria-expanded") === "true") setCommunityOptionsOpen(true);
         });
         document.addEventListener("click", (event) => {
-            if (!communitySelector.parentElement.contains(event.target)) setCommunityOptionsOpen(false);
+            if (!communitySelector.parentElement.contains(event.target)
+                && !event.target.closest('.side-link[href="#communities"]')) {
+                setCommunityOptionsOpen(false);
+            }
         });
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape" && communitySelector.getAttribute("aria-expanded") === "true") {
