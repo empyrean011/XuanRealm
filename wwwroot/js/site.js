@@ -43,8 +43,6 @@ window.serverDashboard = {
             "选择一个账户，授权将在新网页中安全完成。": "Choose an account. Authorization will be completed securely in a new tab.",
             "使用 Steam 登录": "Continue with Steam",
             "通过 Steam 安全验证": "Secure sign-in with Steam",
-            "使用 Discord 登录": "Continue with Discord",
-            "通过 Discord 安全验证": "Secure sign-in with Discord",
             "授权完成后，将会返回此网页。": "You will return to this page after authorization.",
             "已登录": "Signed in",
             "当前账户": "Current account",
@@ -61,7 +59,6 @@ window.serverDashboard = {
             "从我的收藏中移除": "Remove from favorites",
             "添加到我的收藏": "Add to favorites",
             "暂时无法读取账户状态，请稍后重试。": "Unable to load account status. Please try again later.",
-            "暂时无法读取 Discord 登录状态，请稍后重试。": "Unable to check Discord sign-in status. Please try again later.",
             "暂时无法连接 EXG 服务器状态接口。": "Unable to connect to the EXG server status service.",
             "EXG 服务器状态接口返回了无法识别的数据。": "The EXG server status service returned an unrecognized response.",
             "暂时无法连接 UB 服务器状态接口。": "Unable to connect to the UB server status service.",
@@ -177,9 +174,7 @@ window.serverDashboard = {
         const loginDialogStatus = document.getElementById("loginDialogStatus");
         const accountDialogStatus = document.getElementById("accountDialogStatus");
         const steamLoginButton = document.getElementById("steamLoginButton");
-        const discordLoginButton = document.getElementById("discordLoginButton");
         let currentUser;
-        let discordLoginConfigured;
         let loginPollTimer;
         let currentFavoriteStorageKey = null;
         const sortButton = document.getElementById("sortButton");
@@ -303,34 +298,18 @@ window.serverDashboard = {
             }
         };
 
-        const loadLoginProviders = async () => {
-            try {
-                const response = await fetch("/auth/providers", { cache: "no-store" });
-                if (!response.ok) throw new Error(`Provider request failed with status ${response.status}.`);
-                const providers = await response.json();
-                discordLoginConfigured = Boolean(providers.discord);
-                return discordLoginConfigured;
-            } catch (error) {
-                console.error("Unable to load configured login providers.", error);
-                return undefined;
-            }
-        };
-
-        const startProviderLogin = (provider, existingTab = null) => {
+        const startSteamLogin = () => {
             if (loginPollTimer) {
-                existingTab?.close();
                 showToast("登录流程已在另一个标签页中进行。");
                 return;
             }
 
-            const loginUrl = `/auth/${provider}`;
-            const authTab = existingTab || window.open(loginUrl, "_blank");
+            const authTab = window.open("/auth/steam", "_blank");
             if (!authTab) {
                 loginDialogStatus.textContent = translate("新标签页未能打开，请允许浏览器弹出窗口后重试。");
                 return;
             }
             authTab.opener = null;
-            if (existingTab) authTab.location.href = loginUrl;
             loginDialogStatus.textContent = translate("请在新标签页完成登录，成功后此页面会自动更新。");
 
             const deadline = Date.now() + 120_000;
@@ -931,35 +910,7 @@ window.serverDashboard = {
             if (event.target === loginDialog) loginDialog.close();
         });
 
-        steamLoginButton.addEventListener("click", () => startProviderLogin("steam"));
-        discordLoginButton.addEventListener("click", async () => {
-            if (loginPollTimer) {
-                showToast("登录流程已在另一个标签页中进行。");
-                return;
-            }
-
-            const authTab = window.open("about:blank", "_blank");
-            if (!authTab) {
-                loginDialogStatus.textContent = translate("新标签页未能打开，请允许浏览器弹出窗口后重试。");
-                return;
-            }
-            authTab.opener = null;
-
-            const configured = discordLoginConfigured ?? await loadLoginProviders();
-            if (configured === undefined) {
-                authTab.close();
-                loginDialogStatus.textContent = translate("暂时无法读取 Discord 登录状态，请稍后重试。");
-                return;
-            }
-
-            if (configured) {
-                startProviderLogin("discord", authTab);
-                return;
-            }
-
-            authTab.location.href = "https://discord.com/login";
-            loginDialogStatus.textContent = translate("请在新标签页完成登录，成功后此页面会自动更新");
-        });
+        steamLoginButton.addEventListener("click", startSteamLogin);
 
         document.getElementById("logoutButton").addEventListener("click", async () => {
             accountDialogStatus.textContent = "";
@@ -1009,7 +960,6 @@ window.serverDashboard = {
         updateCommunityCounts();
         setCommunity("all");
         applyLanguage();
-        loadLoginProviders();
         refreshAccountDisplay();
         refreshAllLiveServers();
         window.setInterval(refreshAllLiveServers, 30_000);

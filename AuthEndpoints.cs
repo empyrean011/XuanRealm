@@ -14,18 +14,18 @@ public static partial class AuthEndpoints
     private const string SteamOpenIdEndpoint = "https://steamcommunity.com/openid/login";
     private static readonly Regex SteamIdPattern = new("^[0-9]{15,20}$", RegexOptions.Compiled);
 
-    public static void MapAuthenticationEndpoints(this WebApplication app, bool discordLoginConfigured)
+    public static void MapAuthenticationEndpoints(this WebApplication app)
     {
-        app.MapGet("/auth/providers", () => Results.Json(new
-        {
-            steam = true,
-            discord = discordLoginConfigured
-        }));
-
-        app.MapGet("/auth/me", (HttpContext context) =>
+        app.MapGet("/auth/me", async (HttpContext context) =>
         {
             if (context.User.Identity?.IsAuthenticated != true)
             {
+                return Results.Unauthorized();
+            }
+
+            if (context.User.FindFirstValue("auth_provider") != "Steam")
+            {
+                await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
                 return Results.Unauthorized();
             }
 
@@ -66,21 +66,6 @@ public static partial class AuthEndpoints
             return Results.Redirect(QueryHelpers.AddQueryString(SteamOpenIdEndpoint, parameters));
         });
 
-        app.MapGet("/auth/discord", async (HttpContext context) =>
-        {
-            if (!discordLoginConfigured)
-            {
-                context.Response.Redirect("https://discord.com/login");
-                return;
-            }
-
-            await context.ChallengeAsync("Discord", new AuthenticationProperties
-            {
-                RedirectUri = "/auth/complete",
-                IsPersistent = true
-            });
-        });
-
         app.MapGet("/auth/steam/callback", HandleSteamCallbackAsync);
 
         app.MapPost("/auth/logout", async (HttpContext context) =>
@@ -92,6 +77,7 @@ public static partial class AuthEndpoints
         app.MapGet("/auth/complete", (HttpContext context) =>
         {
             var succeeded = context.User.Identity?.IsAuthenticated == true &&
+                            context.User.FindFirstValue("auth_provider") == "Steam" &&
                             context.Request.Query["status"] != "failed";
             var title = succeeded ? "登录成功" : "登录未完成";
             var message = succeeded
