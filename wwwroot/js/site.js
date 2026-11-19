@@ -3,6 +3,158 @@ window.serverDashboard = {
         const grid = document.getElementById("serverGrid");
         if (!grid) return;
 
+        const englishTranslations = {
+            "服务器总览": "Server Overview",
+            "首页": "XuanRealm Home",
+            "XuanRealm 首页": "XuanRealm Home",
+            "主导航": "Main navigation",
+            "社区": "Community",
+            "我的收藏": "My Favorites",
+            "社区列表": "Communities",
+            "社区筛选": "Community filter",
+            "全部社区": "All Communities",
+            "加载中": "Loading",
+            "监控服务正常": "Monitoring Service Working",
+            "点击登录": "Sign in",
+            "玄域 · 实时监控": "XuanRealm · Live Monitoring",
+            "通知": "Notifications",
+            "帮助": "Help",
+            "服务器": "Servers",
+            "刷新服务器列表": "Refresh server list",
+            "正在连接社区服务器": "Connecting to community servers",
+            "搜索地图...": "Search maps...",
+            "搜索服务器或地图": "Search servers or maps",
+            "玩家人数": "Players",
+            "僵尸逃跑": "Zombie Escape",
+            "寻找你最喜欢的僵尸逃跑服务器。所有社区，一目了然。": "Find your favorite Zombie Escape servers across all communities.",
+            "显示": "Showing",
+            "/": "/",
+            "台服务器": "servers",
+            "没有找到服务器": "No servers found",
+            "暂无匹配的服务器": "No matching servers",
+            "试试其他关键词或切换社区筛选。": "Try another search or choose a different community.",
+            "我的收藏地图": "My Favorite Maps",
+            "收藏的地图将会显示在此处。": "Your favorite maps will appear here.",
+            "还没有收藏地图": "No favorite maps yet",
+            "在服务器卡片右上角点击爱心，即可收藏地图。": "Click the heart on a server card to add a map to your favorites.",
+            "为玩家而造": "Built for players",
+            "关闭登录窗口": "Close sign-in dialog",
+            "登录 XuanRealm": "Sign in to XuanRealm",
+            "选择一个账户，授权将在新网页中安全完成。": "Choose an account. Authorization will be completed securely in a new tab.",
+            "使用 Steam 登录": "Continue with Steam",
+            "通过 Steam 安全验证": "Secure sign-in with Steam",
+            "使用 Discord 登录": "Continue with Discord",
+            "通过 Discord 安全验证": "Secure sign-in with Discord",
+            "授权完成后，将会返回此网页。": "You will return to this page after authorization.",
+            "已登录": "Signed in",
+            "当前账户": "Current account",
+            "退出登录": "Sign out",
+            "在线": "Online",
+            "离线": "Offline",
+            "维护中": "Maintenance",
+            "连接": "Connect",
+            "复制服务器 IP": "Copy server IP",
+            "账户": "Account",
+            "玩家一号": "Player",
+            "取消收藏地图 {mapName}": "Remove {mapName} from favorites",
+            "收藏地图 {mapName}": "Add {mapName} to favorites",
+            "从我的收藏中移除": "Remove from favorites",
+            "添加到我的收藏": "Add to favorites",
+            "暂时无法读取账户状态，请稍后重试。": "Unable to load account status. Please try again later.",
+            "暂时无法读取 Discord 登录状态，请稍后重试。": "Unable to check Discord sign-in status. Please try again later.",
+            "暂时无法连接 EXG 服务器状态接口。": "Unable to connect to the EXG server status service.",
+            "EXG 服务器状态接口返回了无法识别的数据。": "The EXG server status service returned an unrecognized response.",
+            "暂时无法连接 UB 服务器状态接口。": "Unable to connect to the UB server status service.",
+            "UB 服务器状态接口暂时没有返回数据。": "The UB server status service did not return data.",
+            "UB 服务器状态接口返回了无法识别的数据。": "The UB server status service returned an unrecognized response.",
+            "暂时无法连接 ZED 服务器状态接口。": "Unable to connect to the ZED server status service.",
+            "ZED 服务器状态接口返回了无法识别的数据。": "The ZED server status service returned an unrecognized response.",
+            "登录流程已在另一个标签页中进行。": "A sign-in is already in progress in another tab.",
+            "新标签页未能打开，请允许浏览器弹出窗口后重试。": "The new tab could not be opened. Allow pop-ups and try again.",
+            "请在新标签页完成登录，成功后此页面会自动更新。": "Complete sign-in in the new tab. This page will update automatically.",
+            "等待登录超时，请重试。": "Sign-in timed out. Please try again.",
+            "已通过 {provider} 登录。": "Signed in with {provider}.",
+            "无法确认登录状态，请重新打开登录窗口。": "Could not verify sign-in. Please reopen the sign-in window.",
+            "读取收藏失败，请检查浏览器存储设置。": "Could not load favorites. Check your browser storage settings.",
+            "请先登录后再保存收藏。": "Please sign in to save favorites.",
+            "收藏保存失败，请检查浏览器存储设置。": "Could not save favorites. Check your browser storage settings.",
+            "暂时无法确认登录状态，请稍后重试。": "Unable to verify sign-in. Please try again later.",
+            "收藏地图前请先登录您的账号。": "Please sign in before saving favorite maps.",
+            "无法收藏：未能读取地图名称。": "Could not add favorite: map name is unavailable.",
+            "已从我的收藏中移除地图。": "Map removed from favorites.",
+            "地图已添加到我的收藏。": "Map added to favorites.",
+            "请等待 {seconds} 秒": "Wait {seconds}s",
+            "请等待 {seconds} 秒后刷新": "Wait {seconds}s before refreshing",
+            "当前筛选：{community}。展开社区选项": "Current filter: {community}. Expand community options",
+            "当前筛选：{community}。{action}社区选项": "Current filter: {community}. {action} community options",
+            "收起": "Collapse",
+            "展开": "Expand",
+            "{community} 实时数据暂不可用": "{community} live data is unavailable",
+            "请稍后重试，或检查网络连接。": "Please try again later or check your connection.",
+            "正在重新获取服务器数据...": "Refreshing server data...",
+            "社区服务器数据更新失败": "Failed to update community server data",
+            "社区服务器实时更新于 {time}": "Community servers updated at {time}",
+            "服务器列表已获取最新数据。": "Server list refreshed.",
+            "已复制服务器地址：{ip}": "Copied server address: {ip}",
+            "复制失败，请手动复制服务器地址。": "Copy failed. Please copy the server address manually.",
+            "请在新标签页完成登录，成功后此页面会自动更新": "Complete sign-in in the new tab. This page will update automatically.",
+            "已退出登录。": "Signed out.",
+            "退出登录失败，请稍后重试。": "Sign-out failed. Please try again later.",
+            "请勿连续刷新，请等待 {seconds} 秒后再试。": "Please wait {seconds}s before refreshing again.",
+            "服务器列表正在更新，请稍后再试。": "The server list is updating. Please try again shortly.",
+            "语言偏好保存失败，请检查浏览器存储设置。": "Could not save language preference. Check your browser storage settings.",
+            "切换到英文": "Switch to English",
+            "切换到中文": "Switch to Chinese"
+        };
+        const chineseTranslations = new Map(
+            Object.entries(englishTranslations).map(([chinese, english]) => [english, chinese]));
+        const languageToggle = document.getElementById("languageToggle");
+        let currentLanguage = "zh-CN";
+        try {
+            currentLanguage = localStorage.getItem("xuanrealm.language") === "en" ? "en" : "zh-CN";
+        } catch (error) {
+            console.error("Unable to read the saved language preference.", error);
+        }
+
+        const translate = (text, values = {}) => {
+            const translated = currentLanguage === "en"
+                ? englishTranslations[text] || text
+                : text;
+            return translated.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? `{${key}}`);
+        };
+
+        const translateVisibleText = (text) => {
+            const source = currentLanguage === "en"
+                ? text
+                : chineseTranslations.get(text) || text;
+            return translate(source);
+        };
+
+        const translateDocument = () => {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let textNode;
+            while ((textNode = walker.nextNode())) {
+                if (textNode.parentElement?.closest(".server-card")) continue;
+                const rawText = textNode.nodeValue || "";
+                const text = rawText.trim();
+                if (!text) continue;
+
+                const translated = translateVisibleText(text);
+                if (translated !== text) {
+                    const start = rawText.indexOf(text);
+                    textNode.nodeValue = `${rawText.slice(0, start)}${translated}${rawText.slice(start + text.length)}`;
+                }
+            }
+
+            document.querySelectorAll("[aria-label], [title], [placeholder]").forEach((element) => {
+                if (element.closest(".server-card")) return;
+                ["aria-label", "title", "placeholder"].forEach((attribute) => {
+                    const value = element.getAttribute(attribute);
+                    if (value) element.setAttribute(attribute, translateVisibleText(value));
+                });
+            });
+        };
+
         const overviewView = document.getElementById("overview");
         const favoritesView = document.getElementById("favorites");
         const overviewNavLink = document.getElementById("overviewNavLink");
@@ -29,6 +181,7 @@ window.serverDashboard = {
         let currentUser;
         let discordLoginConfigured;
         let loginPollTimer;
+        let currentFavoriteStorageKey = null;
         const sortButton = document.getElementById("sortButton");
         const shownCount = document.getElementById("shownCount");
         const activeFilters = document.querySelectorAll("[data-filter]");
@@ -41,6 +194,8 @@ window.serverDashboard = {
         const currentCommunityCount = document.getElementById("currentCommunityCount");
         let currentCommunity = "all";
         let ascending = false;
+        let communityStatus = "connecting";
+        let communityLastUpdatedAt;
         let toastTimer;
         const refreshInProgress = new Set();
         let refreshCycleInProgress = false;
@@ -59,7 +214,7 @@ window.serverDashboard = {
         })[character]);
 
         const showToast = (message) => {
-            toast.textContent = message;
+            toast.textContent = translate(message);
             toast.classList.add("visible");
             window.clearTimeout(toastTimer);
             toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2300);
@@ -83,17 +238,31 @@ window.serverDashboard = {
         };
 
         const updateAccountDisplay = (user) => {
+            const nextFavoriteStorageKey = user &&
+                typeof user.provider === "string" &&
+                typeof user.id === "string" &&
+                user.provider.length > 0 &&
+                user.id.length > 0
+                ? `xuanrealm.favoriteMaps.${encodeURIComponent(user.provider.toLocaleLowerCase())}.${encodeURIComponent(user.id)}`
+                : null;
+            if (nextFavoriteStorageKey !== currentFavoriteStorageKey) {
+                currentFavoriteStorageKey = nextFavoriteStorageKey;
+                favoriteMaps = loadFavorites(currentFavoriteStorageKey);
+                syncFavoriteButtons();
+                renderFavorites();
+            }
+
             currentUser = user;
             if (user) {
-                const name = user.name || "玩家一号";
-                const provider = user.provider || "账户";
+                const name = user.name || translate("玩家一号");
+                const provider = user.provider || translate("账户");
                 profileName.textContent = name;
-                profileCaption.textContent = `${provider} 账户`;
+                profileCaption.textContent = `${provider} ${translate("账户")}`;
                 profileCaption.hidden = false;
                 avatarPlaceholder.hidden = true;
                 setAvatar(avatarInitial, avatarImage, name, user.avatarUrl);
             } else {
-                profileName.textContent = "点击登录";
+                profileName.textContent = translate("点击登录");
                 profileCaption.textContent = "";
                 profileCaption.hidden = true;
                 avatarPlaceholder.hidden = false;
@@ -103,10 +272,10 @@ window.serverDashboard = {
             }
 
             if (user) {
-                const name = user.name || "玩家一号";
-                const provider = user.provider || "账户";
+                const name = user.name || translate("玩家一号");
+                const provider = user.provider || translate("账户");
                 document.getElementById("accountName").textContent = name;
-                document.getElementById("accountProvider").textContent = `${provider} 账户`;
+                document.getElementById("accountProvider").textContent = `${provider} ${translate("账户")}`;
                 setAvatar(
                     document.getElementById("accountAvatarInitial"),
                     document.getElementById("accountAvatarImage"),
@@ -130,7 +299,7 @@ window.serverDashboard = {
                 updateAccountDisplay(await getCurrentUser());
             } catch (error) {
                 console.error("Unable to load the current account.", error);
-                loginDialogStatus.textContent = "暂时无法读取账户状态，请稍后重试。";
+                loginDialogStatus.textContent = translate("暂时无法读取账户状态，请稍后重试。");
             }
         };
 
@@ -157,12 +326,12 @@ window.serverDashboard = {
             const loginUrl = `/auth/${provider}`;
             const authTab = existingTab || window.open(loginUrl, "_blank");
             if (!authTab) {
-                loginDialogStatus.textContent = "新标签页未能打开，请允许浏览器弹出窗口后重试。";
+                loginDialogStatus.textContent = translate("新标签页未能打开，请允许浏览器弹出窗口后重试。");
                 return;
             }
             authTab.opener = null;
             if (existingTab) authTab.location.href = loginUrl;
-            loginDialogStatus.textContent = "请在新标签页完成登录，成功后此页面会自动更新。";
+            loginDialogStatus.textContent = translate("请在新标签页完成登录，成功后此页面会自动更新。");
 
             const deadline = Date.now() + 120_000;
             let pollInProgress = false;
@@ -171,7 +340,7 @@ window.serverDashboard = {
                 if (Date.now() >= deadline) {
                     window.clearInterval(loginPollTimer);
                     loginPollTimer = undefined;
-                    loginDialogStatus.textContent = "等待登录超时，请重试。";
+                    loginDialogStatus.textContent = translate("等待登录超时，请重试。");
                     return;
                 }
 
@@ -183,7 +352,7 @@ window.serverDashboard = {
                         loginPollTimer = undefined;
                         updateAccountDisplay(user);
                         if (loginDialog.open) loginDialog.close();
-                        showToast(`已通过 ${user.provider} 登录。`);
+                        showToast(translate("已通过 {provider} 登录。", { provider: user.provider }));
                     } else if (authTab.closed) {
                         window.clearInterval(loginPollTimer);
                         loginPollTimer = undefined;
@@ -192,7 +361,7 @@ window.serverDashboard = {
                 } catch (error) {
                     window.clearInterval(loginPollTimer);
                     loginPollTimer = undefined;
-                    loginDialogStatus.textContent = "无法确认登录状态，请重新打开登录窗口。";
+                    loginDialogStatus.textContent = translate("无法确认登录状态，请重新打开登录窗口。");
                     console.error("Unable to verify the completed sign-in.", error);
                 } finally {
                     pollInProgress = false;
@@ -200,14 +369,17 @@ window.serverDashboard = {
             }, 1200);
         };
 
-        const favoriteStorageKey = "xuanrealm.favoriteMaps";
         let favoriteMaps = [];
-        try {
-            const savedFavorites = localStorage.getItem(favoriteStorageKey);
-            if (savedFavorites) {
+        const loadFavorites = (storageKey) => {
+            if (!storageKey) return [];
+
+            try {
+                const savedFavorites = localStorage.getItem(storageKey);
+                if (!savedFavorites) return [];
+
                 const parsedFavorites = JSON.parse(savedFavorites);
                 if (!Array.isArray(parsedFavorites)) throw new Error("Saved favorites must be an array.");
-                favoriteMaps = parsedFavorites
+                const favorites = parsedFavorites
                     .filter((favorite) => favorite && typeof favorite.mapName === "string")
                     .map((favorite) => ({
                         mapName: favorite.mapName,
@@ -217,14 +389,16 @@ window.serverDashboard = {
                                 ? favorite.mapImageUrl
                                 : ""
                     }));
-                if (JSON.stringify(parsedFavorites) !== JSON.stringify(favoriteMaps)) {
-                    localStorage.setItem(favoriteStorageKey, JSON.stringify(favoriteMaps));
+                if (JSON.stringify(parsedFavorites) !== JSON.stringify(favorites)) {
+                    localStorage.setItem(storageKey, JSON.stringify(favorites));
                 }
+                return favorites;
+            } catch (error) {
+                console.error("Unable to load saved map favorites.", error);
+                showToast("读取收藏失败，请检查浏览器存储设置。");
+                return [];
             }
-        } catch (error) {
-            console.error("Unable to load saved map favorites.", error);
-            showToast("读取收藏失败，请检查浏览器存储设置。");
-        }
+        };
 
         const mapNameForCard = (card) =>
             card.dataset.mapName ||
@@ -250,8 +424,10 @@ window.serverDashboard = {
                 favorite.mapName.toLocaleLowerCase() === mapName.toLocaleLowerCase());
             button.classList.toggle("is-favorite", isFavorite);
             button.setAttribute("aria-pressed", isFavorite.toString());
-            button.setAttribute("aria-label", `${isFavorite ? "取消收藏" : "收藏"}地图 ${mapName}`);
-            button.title = isFavorite ? "从我的收藏中移除" : "添加到我的收藏";
+            button.setAttribute("aria-label", translate(
+                isFavorite ? "取消收藏地图 {mapName}" : "收藏地图 {mapName}",
+                { mapName }));
+            button.title = translate(isFavorite ? "从我的收藏中移除" : "添加到我的收藏");
         };
 
         const syncFavoriteButtons = () => {
@@ -277,8 +453,13 @@ window.serverDashboard = {
         };
 
         const persistFavorites = (favorites) => {
+            if (!currentFavoriteStorageKey) {
+                showToast("请先登录后再保存收藏。");
+                return false;
+            }
+
             try {
-                localStorage.setItem(favoriteStorageKey, JSON.stringify(favorites));
+                localStorage.setItem(currentFavoriteStorageKey, JSON.stringify(favorites));
                 return true;
             } catch (error) {
                 console.error("Unable to save map favorites.", error);
@@ -299,7 +480,7 @@ window.serverDashboard = {
             }
 
             if (!currentUser) {
-                loginDialogStatus.textContent = "收藏地图前请先登录您的账号。";
+                loginDialogStatus.textContent = translate("收藏地图前请先登录您的账号。");
                 accountDialogStatus.textContent = "";
                 if (!loginDialog.open) loginDialog.showModal();
                 return;
@@ -338,13 +519,53 @@ window.serverDashboard = {
             overviewNavLink.classList.toggle("active", !showFavorites);
             favoritesNavLink.classList.toggle("active", showFavorites);
             breadcrumbTitle.textContent = showFavorites ? "我的收藏" : "服务器总览";
-            document.title = `${breadcrumbTitle.textContent} - XuanRealm`;
             if (showFavorites) renderFavorites();
+            translateDocument();
+            document.title = `${translate(showFavorites ? "我的收藏" : "服务器总览")} - XuanRealm`;
 
             if (currentPage !== nextPage) {
                 currentPage = nextPage;
                 window.scrollTo(0, 0);
             }
+        };
+
+        const updateCommunityStatus = () => {
+            const updatedLabel = document.getElementById("communityUpdatedLabel");
+            if (communityStatus === "refreshing") {
+                updatedLabel.innerHTML = `<span class="live-dot"></span>${translate("正在重新获取服务器数据...")}`;
+            } else if (communityStatus === "failed") {
+                updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("社区服务器数据更新失败")}`;
+            } else if (communityStatus === "updated" && communityLastUpdatedAt) {
+                const time = communityLastUpdatedAt.toLocaleTimeString(
+                    currentLanguage === "en" ? "en-US" : "zh-CN",
+                    { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                updatedLabel.innerHTML = `<span class="live-dot"></span>${translate("社区服务器实时更新于 {time}", { time })}`;
+            } else {
+                updatedLabel.innerHTML = `<i class="live-dot"></i>${translate("正在连接社区服务器")}`;
+            }
+        };
+
+        const applyLanguage = () => {
+            document.documentElement.lang = currentLanguage;
+            translateDocument();
+            updateCommunityStatus();
+            setCommunity(currentCommunity);
+            syncFavoriteButtons();
+            if (currentUser) {
+                const providerLabel = `${currentUser.provider || translate("账户")} ${translate("账户")}`;
+                profileCaption.textContent = providerLabel;
+                document.getElementById("accountProvider").textContent = providerLabel;
+            }
+            document.querySelectorAll(".server-card .connect-button:not(.disabled-connect)").forEach((button) => {
+                const icon = button.querySelector("svg");
+                button.textContent = translate("连接");
+                if (icon) button.appendChild(icon);
+            });
+            updatePageView();
+            languageToggle.textContent = currentLanguage === "en" ? "中文" : "EN";
+            const languageLabel = translate(currentLanguage === "en" ? "切换到中文" : "切换到英文");
+            languageToggle.setAttribute("aria-label", languageLabel);
+            languageToggle.title = languageLabel;
         };
 
         const startRefreshCooldown = () => {
@@ -355,15 +576,15 @@ window.serverDashboard = {
             const updateLabel = () => {
                 const secondsRemaining = Math.ceil((refreshCooldownUntil - Date.now()) / 1000);
                 if (secondsRemaining <= 0) {
-                    refreshButtonLabel.textContent = "刷新服务器列表";
-                    refreshButton.setAttribute("aria-label", "刷新服务器列表");
+                    refreshButtonLabel.textContent = translate("刷新服务器列表");
+                    refreshButton.setAttribute("aria-label", translate("刷新服务器列表"));
                     refreshButton.classList.remove("is-cooling-down");
                     window.clearInterval(refreshCooldownTimer);
                     return;
                 }
 
-                refreshButtonLabel.textContent = `请等待 ${secondsRemaining} 秒`;
-                refreshButton.setAttribute("aria-label", `请等待 ${secondsRemaining} 秒后刷新`);
+                refreshButtonLabel.textContent = translate("请等待 {seconds} 秒", { seconds: secondsRemaining });
+                refreshButton.setAttribute("aria-label", translate("请等待 {seconds} 秒后刷新", { seconds: secondsRemaining }));
             };
 
             updateLabel();
@@ -389,11 +610,11 @@ window.serverDashboard = {
 
         const setCommunity = (community) => {
             currentCommunity = community;
-            const communityName = community === "all" ? "全部社区" : community;
+            const communityName = community === "all" ? translate("全部社区") : community;
             currentCommunityName.textContent = communityName;
             currentCommunityDot.className = `community-dot ${community === "all" ? "dot-all" : community.toLocaleLowerCase()}`;
             currentCommunityDot.textContent = community === "all" ? "✳" : community.charAt(0);
-            communitySelector.setAttribute("aria-label", `当前筛选：${communityName}。展开社区选项`);
+            communitySelector.setAttribute("aria-label", translate("当前筛选：{community}。展开社区选项", { community: communityName }));
             activeFilters.forEach((filter) => {
                 const selected = filter.dataset.filter === community;
                 filter.classList.toggle("selected", selected);
@@ -409,7 +630,9 @@ window.serverDashboard = {
 
         const setCommunityOptionsOpen = (isOpen) => {
             communitySelector.setAttribute("aria-expanded", isOpen.toString());
-            communitySelector.setAttribute("aria-label", `当前筛选：${currentCommunityName.textContent}。${isOpen ? "收起" : "展开"}社区选项`);
+            communitySelector.setAttribute("aria-label", translate(
+                "当前筛选：{community}。{action}社区选项",
+                { community: currentCommunityName.textContent, action: translate(isOpen ? "收起" : "展开") }));
             communityOptions.classList.toggle("is-open", isOpen);
             communityOptions.setAttribute("aria-hidden", (!isOpen).toString());
             communityOptions.inert = !isOpen;
@@ -473,7 +696,7 @@ window.serverDashboard = {
                 ? `<img class="map-photo" alt="" loading="lazy" src="${escapeHtml(server.mapImageUrl)}">`
                 : "";
             const connectButton = server.isOnline
-                ? `<a class="connect-button" href="${connectUrl}">连接<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`
+                ? `<a class="connect-button" href="${connectUrl}">${translate("连接")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`
                 : '<a class="connect-button disabled-connect" href="#" aria-disabled="true">离线</a>';
 
             return `<article class="server-card live-server-card" data-community="${community}" data-players="${server.players}" data-search="${escapeHtml(`${name} ${mapSearch} ${community} 僵尸逃跑`)}" data-map-name="${escapeHtml(server.map)}">
@@ -487,7 +710,7 @@ window.serverDashboard = {
                     <div class="server-meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>${map}</span></div>
                     <div class="server-card-bottom">
                         <div class="player-count"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.4-3.5 2.5-5.5 6-5.5s5.6 2 6 5.5M17 8h4M19 6v4"/></svg><strong>${server.players}</strong><span>/ ${server.maxPlayers || "—"}</span><div class="player-bar"><i style="width:${playerPercent}%"></i></div></div>
-                        <button class="copy-ip" type="button" data-ip="${ip}" aria-label="复制服务器 IP"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+                        <button class="copy-ip" type="button" data-ip="${ip}" aria-label="${translate("复制服务器 IP")}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
                         ${connectButton}
                     </div>
                 </div>
@@ -562,13 +785,15 @@ window.serverDashboard = {
                 sortCards();
                 updateCards();
 
-                document.getElementById("emptyState").querySelector("strong").textContent = "暂无匹配的服务器";
-                document.getElementById("emptyState").querySelector("p").textContent = "试试其他关键词或切换社区筛选。";
+                document.getElementById("emptyState").querySelector("strong").textContent = translate("暂无匹配的服务器");
+                document.getElementById("emptyState").querySelector("p").textContent = translate("试试其他关键词或切换社区筛选。");
                 loadMapImages(result.servers);
                 return true;
             } catch (error) {
-                document.getElementById("emptyState").querySelector("strong").textContent = `${community} 实时数据暂不可用`;
-                document.getElementById("emptyState").querySelector("p").textContent = error.message || "请稍后重试，或检查网络连接。";
+                document.getElementById("emptyState").querySelector("strong").textContent = translate(
+                    "{community} 实时数据暂不可用",
+                    { community });
+                document.getElementById("emptyState").querySelector("p").textContent = translate(error.message || "请稍后重试，或检查网络连接。");
                 if (serverCards.length === 0) document.getElementById("emptyState").hidden = false;
                 console.error(`Unable to refresh ${community} server status.`, error);
                 return false;
@@ -580,9 +805,9 @@ window.serverDashboard = {
         const refreshAllLiveServers = async (forceRefresh = false) => {
             if (refreshCycleInProgress) return;
             refreshCycleInProgress = true;
-            const updatedLabel = document.getElementById("communityUpdatedLabel");
             if (forceRefresh) {
-                updatedLabel.innerHTML = '<span class="live-dot"></span>正在重新获取服务器数据...';
+                communityStatus = "refreshing";
+                updateCommunityStatus();
             }
 
             try {
@@ -596,12 +821,14 @@ window.serverDashboard = {
                     .map((result) => result.community);
 
                 if (failedCommunities.length > 0) {
-                    updatedLabel.innerHTML = `<span class="status-error-dot"></span>社区服务器数据更新失败`;
+                    communityStatus = "failed";
+                    updateCommunityStatus();
                     return;
                 }
 
-                const updatedAt = new Date();
-                updatedLabel.innerHTML = `<span class="live-dot"></span>社区服务器实时更新于 ${updatedAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+                communityLastUpdatedAt = new Date();
+                communityStatus = "updated";
+                updateCommunityStatus();
                 if (forceRefresh) showToast("服务器列表已获取最新数据。");
             } finally {
                 refreshCycleInProgress = false;
@@ -661,7 +888,7 @@ window.serverDashboard = {
                 }
 
                 button.classList.add("copied");
-                showToast(`已复制服务器地址：${ip}`);
+                showToast(translate("已复制服务器地址：{ip}", { ip }));
                 window.setTimeout(() => button.classList.remove("copied"), 1000);
             } catch (error) {
                 showToast("复制失败，请手动复制服务器地址。");
@@ -673,6 +900,17 @@ window.serverDashboard = {
             const button = event.target.closest(".favorite-toggle");
             const card = button?.closest(".server-card");
             if (card) await toggleFavorite(card);
+        });
+
+        languageToggle.addEventListener("click", () => {
+            currentLanguage = currentLanguage === "en" ? "zh-CN" : "en";
+            try {
+                localStorage.setItem("xuanrealm.language", currentLanguage === "en" ? "en" : "zh-CN");
+            } catch (error) {
+                console.error("Unable to save the language preference.", error);
+                showToast("语言偏好保存失败，请检查浏览器存储设置。");
+            }
+            applyLanguage();
         });
 
         grid.addEventListener("click", (event) => {
@@ -702,7 +940,7 @@ window.serverDashboard = {
 
             const authTab = window.open("about:blank", "_blank");
             if (!authTab) {
-                loginDialogStatus.textContent = "新标签页未能打开，请允许浏览器弹出窗口后重试。";
+                loginDialogStatus.textContent = translate("新标签页未能打开，请允许浏览器弹出窗口后重试。");
                 return;
             }
             authTab.opener = null;
@@ -710,7 +948,7 @@ window.serverDashboard = {
             const configured = discordLoginConfigured ?? await loadLoginProviders();
             if (configured === undefined) {
                 authTab.close();
-                loginDialogStatus.textContent = "暂时无法读取 Discord 登录状态，请稍后重试。";
+                loginDialogStatus.textContent = translate("暂时无法读取 Discord 登录状态，请稍后重试。");
                 return;
             }
 
@@ -720,7 +958,7 @@ window.serverDashboard = {
             }
 
             authTab.location.href = "https://discord.com/login";
-            loginDialogStatus.textContent = "请在新标签页完成登录，成功后此页面会自动更新";
+            loginDialogStatus.textContent = translate("请在新标签页完成登录，成功后此页面会自动更新");
         });
 
         document.getElementById("logoutButton").addEventListener("click", async () => {
@@ -731,7 +969,7 @@ window.serverDashboard = {
                 updateAccountDisplay(null);
                 showToast("已退出登录。");
             } catch (error) {
-                accountDialogStatus.textContent = "退出登录失败，请稍后重试。";
+                accountDialogStatus.textContent = translate("退出登录失败，请稍后重试。");
                 console.error("Unable to sign out.", error);
             }
         });
@@ -739,7 +977,7 @@ window.serverDashboard = {
         refreshButton.addEventListener("click", () => {
             const secondsRemaining = Math.ceil((refreshCooldownUntil - Date.now()) / 1000);
             if (secondsRemaining > 0) {
-                showToast(`请勿连续刷新，请等待 ${secondsRemaining} 秒后再试。`);
+                showToast(translate("请勿连续刷新，请等待 {seconds} 秒后再试。", { seconds: secondsRemaining }));
                 return;
             }
 
@@ -770,6 +1008,7 @@ window.serverDashboard = {
         updateCards();
         updateCommunityCounts();
         setCommunity("all");
+        applyLanguage();
         loadLoginProviders();
         refreshAccountDisplay();
         refreshAllLiveServers();
