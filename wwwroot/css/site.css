@@ -279,7 +279,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .community-selector { width: 44px; min-height: 48px; justify-content: center; gap: 2px; padding: 0; }
     .community-selector > span:nth-child(2), .community-selector .community-total { display: none; }
     .community-selector::after { position: absolute; right: 4px; bottom: 7px; width: 5px; height: 5px; margin: 0; }
-    .community-options { position: fixed; z-index: 20; bottom: calc(72px + env(safe-area-inset-bottom)); left: 50%; width: min(220px, calc(100vw - 16px)); max-height: 0; overflow: auto; padding: 0; border: 0; border-radius: 8px; background: #171a19; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); transform: translateX(-50%); }
+    .community-options { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); left: auto; width: min(220px, calc(100vw - 16px)); max-height: 0; overflow: auto; padding: 0; border: 0; border-radius: 8px; background: #171a19; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
     .community-options.is-open { max-height: 300px; padding: 6px; border: 1px solid #343b36; }
     .community-options .community-link { min-height: 44px; }
     .sidebar-bottom { width: 42px; flex: 0 0 42px; margin: 0; }
