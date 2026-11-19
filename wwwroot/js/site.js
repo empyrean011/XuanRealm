@@ -26,6 +26,7 @@ window.serverDashboard = {
         const accountDialogStatus = document.getElementById("accountDialogStatus");
         const steamLoginButton = document.getElementById("steamLoginButton");
         const discordLoginButton = document.getElementById("discordLoginButton");
+        let currentUser;
         let discordLoginConfigured;
         let loginPollTimer;
         const sortButton = document.getElementById("sortButton");
@@ -82,6 +83,7 @@ window.serverDashboard = {
         };
 
         const updateAccountDisplay = (user) => {
+            currentUser = user;
             if (user) {
                 const name = user.name || "玩家一号";
                 const provider = user.provider || "账户";
@@ -166,12 +168,6 @@ window.serverDashboard = {
             let pollInProgress = false;
             loginPollTimer = window.setInterval(async () => {
                 if (pollInProgress) return;
-                if (authTab.closed) {
-                    window.clearInterval(loginPollTimer);
-                    loginPollTimer = undefined;
-                    loginDialogStatus.textContent = "";
-                    return;
-                }
                 if (Date.now() >= deadline) {
                     window.clearInterval(loginPollTimer);
                     loginPollTimer = undefined;
@@ -188,6 +184,10 @@ window.serverDashboard = {
                         updateAccountDisplay(user);
                         if (loginDialog.open) loginDialog.close();
                         showToast(`已通过 ${user.provider} 登录。`);
+                    } else if (authTab.closed) {
+                        window.clearInterval(loginPollTimer);
+                        loginPollTimer = undefined;
+                        loginDialogStatus.textContent = "";
                     }
                 } catch (error) {
                     window.clearInterval(loginPollTimer);
@@ -287,7 +287,24 @@ window.serverDashboard = {
             }
         };
 
-        const toggleFavorite = (card) => {
+        const toggleFavorite = async (card) => {
+            if (currentUser === undefined) {
+                try {
+                    updateAccountDisplay(await getCurrentUser());
+                } catch (error) {
+                    console.error("Unable to verify the account before saving a favorite.", error);
+                    showToast("暂时无法确认登录状态，请稍后重试。");
+                    return;
+                }
+            }
+
+            if (!currentUser) {
+                loginDialogStatus.textContent = "收藏地图前请先登录您的账号。";
+                accountDialogStatus.textContent = "";
+                if (!loginDialog.open) loginDialog.showModal();
+                return;
+            }
+
             const mapName = mapNameForCard(card).trim();
             if (!mapName) {
                 console.error("Unable to favorite a server card without a map name.", card);
@@ -652,10 +669,10 @@ window.serverDashboard = {
             }
         });
 
-        document.addEventListener("click", (event) => {
+        document.addEventListener("click", async (event) => {
             const button = event.target.closest(".favorite-toggle");
             const card = button?.closest(".server-card");
-            if (card) toggleFavorite(card);
+            if (card) await toggleFavorite(card);
         });
 
         grid.addEventListener("click", (event) => {
@@ -753,7 +770,6 @@ window.serverDashboard = {
         updateCards();
         updateCommunityCounts();
         setCommunity("all");
-        updateAccountDisplay(null);
         loadLoginProviders();
         refreshAccountDisplay();
         refreshAllLiveServers();

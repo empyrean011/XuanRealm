@@ -2,6 +2,8 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.WebUtilities;
@@ -209,12 +211,22 @@ public static partial class AuthEndpoints
             return Results.Redirect("/auth/complete?status=failed");
         }
 
-        var claims = new[]
+        var (steamName, avatarUrl) = await GetSteamProfileAsync(
+            httpClientFactory.CreateClient(),
+            steamId,
+            request.HttpContext.RequestAborted,
+            logger);
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, steamId),
-            new Claim(ClaimTypes.Name, $"Steam {steamId}"),
+            new Claim(ClaimTypes.Name, steamName),
             new Claim("auth_provider", "Steam")
         };
+        if (avatarUrl is not null)
+        {
+            claims.Add(new Claim("avatar_url", avatarUrl));
+        }
+
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await context.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
@@ -222,6 +234,65 @@ public static partial class AuthEndpoints
             new AuthenticationProperties { IsPersistent = true });
 
         return Results.Redirect("/auth/complete");
+    }
+
+    private static async Task<(string Name, string? AvatarUrl)> GetSteamProfileAsync(
+        HttpClient httpClient,
+        string steamId,
+        CancellationToken requestAborted,
+        ILogger logger)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(
+            requestAborted,
+            timeout.Token);
+
+        try
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"https://steamcommunity.com/profiles/{steamId}?xml=1");
+            request.Headers.UserAgent.ParseAdd("XuanRealm/1.0");
+            request.Headers.Accept.ParseAdd("application/xml");
+
+            using var response = await httpClient.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationTokenSource.Token);
+            response.EnsureSuccessStatusCode();
+
+            var xml = await response.Content.ReadAsStringAsync(cancellationTokenSource.Token);
+            var profile = XDocument.Parse(xml);
+            var name = profile.Root?.Element("steamID")?.Value.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                logger.LogWarning("Steam profile {SteamId} did not include a display name.", steamId);
+                name = $"Steam {steamId}";
+            }
+
+            var avatarValue = profile.Root?.Element("avatarFull")?.Value.Trim();
+            var avatarUrl = Uri.TryCreate(avatarValue, UriKind.Absolute, out var avatarUri) &&
+                            avatarUri.Scheme == Uri.UriSchemeHttps &&
+                            avatarUri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase)
+                ? avatarUri.AbsoluteUri
+                : null;
+
+            return (name, avatarUrl);
+        }
+        catch (HttpRequestException exception)
+        {
+            logger.LogWarning(exception, "Unable to load Steam profile {SteamId}.", steamId);
+        }
+        catch (XmlException exception)
+        {
+            logger.LogWarning(exception, "Steam returned an invalid profile for {SteamId}.", steamId);
+        }
+        catch (OperationCanceledException) when (!requestAborted.IsCancellationRequested)
+        {
+            logger.LogWarning("Timed out while loading Steam profile {SteamId}.", steamId);
+        }
+
+        return ($"Steam {steamId}", null);
     }
 
     private static string GetOrigin(HttpRequest request) =>
