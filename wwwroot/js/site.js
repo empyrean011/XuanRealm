@@ -20,7 +20,6 @@ window.serverDashboard = {
             "通知": "Notifications",
             "帮助": "Help",
             "服务器": "Servers",
-            "刷新服务器列表": "Refresh server list",
             "正在连接社区服务器": "Connecting to community servers",
             "搜索地图...": "Search maps...",
             "搜索服务器或地图": "Search servers or maps",
@@ -80,25 +79,19 @@ window.serverDashboard = {
             "无法收藏：未能读取地图名称。": "Could not add favorite: map name is unavailable.",
             "已从我的收藏中移除地图。": "Map removed from favorites.",
             "地图已添加到我的收藏。": "Map added to favorites.",
-            "请等待 {seconds} 秒": "Wait {seconds}s",
-            "请等待 {seconds} 秒后刷新": "Wait {seconds}s before refreshing",
             "当前筛选：{community}。展开社区选项": "Current filter: {community}. Expand community options",
             "当前筛选：{community}。{action}社区选项": "Current filter: {community}. {action} community options",
             "收起": "Collapse",
             "展开": "Expand",
             "{community} 实时数据暂不可用": "{community} live data is unavailable",
             "请稍后重试，或检查网络连接。": "Please try again later or check your connection.",
-            "正在重新获取服务器数据...": "Refreshing server data...",
             "社区服务器数据更新失败": "Failed to update community server data",
             "社区服务器实时更新于 {time}": "Community servers updated at {time}",
-            "服务器列表已获取最新数据。": "Server list refreshed.",
             "已复制服务器地址：{ip}": "Copied server address: {ip}",
             "复制失败，请手动复制服务器地址。": "Copy failed. Please copy the server address manually.",
             "请在新标签页完成登录，成功后此页面会自动更新": "Complete sign-in in the new tab. This page will update automatically.",
             "已退出登录。": "Signed out.",
             "退出登录失败，请稍后重试。": "Sign-out failed. Please try again later.",
-            "请勿连续刷新，请等待 {seconds} 秒后再试。": "Please wait {seconds}s before refreshing again.",
-            "服务器列表正在更新，请稍后再试。": "The server list is updating. Please try again shortly.",
             "语言偏好保存失败，请检查浏览器存储设置。": "Could not save language preference. Check your browser storage settings.",
             "切换到英文": "Switch to English",
             "切换到中文": "Switch to Chinese"
@@ -194,10 +187,6 @@ window.serverDashboard = {
         let toastTimer;
         const refreshInProgress = new Set();
         let refreshCycleInProgress = false;
-        const refreshButton = document.getElementById("showMoreButton");
-        const refreshButtonLabel = refreshButton.querySelector(".refresh-button-label");
-        let refreshCooldownUntil = 0;
-        let refreshCooldownTimer;
         let serverCards = [];
 
         const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -510,9 +499,7 @@ window.serverDashboard = {
 
         const updateCommunityStatus = () => {
             const updatedLabel = document.getElementById("communityUpdatedLabel");
-            if (communityStatus === "refreshing") {
-                updatedLabel.innerHTML = `<span class="live-dot"></span>${translate("正在重新获取服务器数据...")}`;
-            } else if (communityStatus === "failed") {
+            if (communityStatus === "failed") {
                 updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("社区服务器数据更新失败")}`;
             } else if (communityStatus === "updated" && communityLastUpdatedAt) {
                 const time = communityLastUpdatedAt.toLocaleTimeString(
@@ -545,29 +532,6 @@ window.serverDashboard = {
             const languageLabel = translate(currentLanguage === "en" ? "切换到中文" : "切换到英文");
             languageToggle.setAttribute("aria-label", languageLabel);
             languageToggle.title = languageLabel;
-        };
-
-        const startRefreshCooldown = () => {
-            refreshCooldownUntil = Date.now() + 5000;
-            refreshButton.classList.add("is-cooling-down");
-            window.clearInterval(refreshCooldownTimer);
-
-            const updateLabel = () => {
-                const secondsRemaining = Math.ceil((refreshCooldownUntil - Date.now()) / 1000);
-                if (secondsRemaining <= 0) {
-                    refreshButtonLabel.textContent = translate("刷新服务器列表");
-                    refreshButton.setAttribute("aria-label", translate("刷新服务器列表"));
-                    refreshButton.classList.remove("is-cooling-down");
-                    window.clearInterval(refreshCooldownTimer);
-                    return;
-                }
-
-                refreshButtonLabel.textContent = translate("请等待 {seconds} 秒", { seconds: secondsRemaining });
-                refreshButton.setAttribute("aria-label", translate("请等待 {seconds} 秒后刷新", { seconds: secondsRemaining }));
-            };
-
-            updateLabel();
-            refreshCooldownTimer = window.setInterval(updateLabel, 200);
         };
 
         const updateCards = () => {
@@ -741,7 +705,7 @@ window.serverDashboard = {
             }
         };
 
-        const refreshLiveServers = async (community, forceRefresh = false) => {
+        const refreshLiveServers = async (community) => {
             if (refreshInProgress.has(community)) return false;
             refreshInProgress.add(community);
             try {
@@ -756,8 +720,7 @@ window.serverDashboard = {
                                 : community === "PSE"
                                     ? "PseServers"
                                     : "ZombieEscapeServers";
-                const refreshQuery = forceRefresh ? "&forceRefresh=true" : "";
-                const response = await fetch(`?handler=${handler}${refreshQuery}`, { cache: "no-store" });
+                const response = await fetch(`?handler=${handler}`, { cache: "no-store" });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || `Server status request failed with status ${response.status}.`);
 
@@ -785,19 +748,15 @@ window.serverDashboard = {
             }
         };
 
-        const refreshAllLiveServers = async (forceRefresh = false) => {
+        const refreshAllLiveServers = async () => {
             if (refreshCycleInProgress) return;
             refreshCycleInProgress = true;
-            if (forceRefresh) {
-                communityStatus = "refreshing";
-                updateCommunityStatus();
-            }
 
             try {
                 const communities = ["EXG", "FYS", "UB", "ZED", "GFL", "PSE"];
                 const results = await Promise.all(communities.map(async (community) => ({
                     community,
-                    succeeded: await refreshLiveServers(community, forceRefresh)
+                    succeeded: await refreshLiveServers(community)
                 })));
                 const failedCommunities = results
                     .filter((result) => !result.succeeded)
@@ -812,7 +771,6 @@ window.serverDashboard = {
                 communityLastUpdatedAt = new Date();
                 communityStatus = "updated";
                 updateCommunityStatus();
-                if (forceRefresh) showToast("服务器列表已获取最新数据。");
             } finally {
                 refreshCycleInProgress = false;
             }
@@ -938,22 +896,6 @@ window.serverDashboard = {
             }
         });
 
-        refreshButton.addEventListener("click", () => {
-            const secondsRemaining = Math.ceil((refreshCooldownUntil - Date.now()) / 1000);
-            if (secondsRemaining > 0) {
-                showToast(translate("请勿连续刷新，请等待 {seconds} 秒后再试。", { seconds: secondsRemaining }));
-                return;
-            }
-
-            if (refreshCycleInProgress) {
-                showToast("服务器列表正在更新，请稍后再试。");
-                return;
-            }
-
-            startRefreshCooldown();
-            refreshAllLiveServers(true);
-        });
-
         document.addEventListener("keydown", (event) => {
             if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && document.activeElement !== searchInput) {
                 event.preventDefault();
@@ -975,6 +917,6 @@ window.serverDashboard = {
         applyLanguage();
         refreshAccountDisplay();
         refreshAllLiveServers();
-        window.setInterval(refreshAllLiveServers, 30_000);
+        window.setInterval(refreshAllLiveServers, 60_000);
     }
 };

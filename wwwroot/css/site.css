@@ -121,11 +121,6 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .section-title-row { display: flex; align-items: center; gap: 9px; }
 .section-title-row h2 { margin: 0; color: #ebede7; font: 600 17px Manrope, "Microsoft YaHei", sans-serif; letter-spacing: -.2px; }
 .section-count { display: grid; min-width: 20px; height: 19px; place-items: center; padding: 0 5px; border: 1px solid #343a35; border-radius: 5px; color: #a7b394; font: 10px "DM Mono", monospace; }
-.refresh-servers-button { display: inline-flex; align-items: center; gap: 7px; margin-left: 5px; padding: 7px 10px; border: 1px solid #424a3b; border-radius: 5px; background: #1b2018; color: #d0ddb9; font-size: 12px; line-height: 1; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
-.refresh-servers-button:hover { border-color: #71834f; background: #22291d; color: var(--accent); }
-.refresh-servers-button.is-cooling-down { border-color: #343a35; background: #17191a; color: #8c958c; cursor: not-allowed; }
-.refresh-servers-button.is-cooling-down:hover { border-color: #343a35; background: #17191a; color: #8c958c; }
-.refresh-servers-button > span:last-child { font-size: 15px; line-height: .8; }
 .section-heading p { margin: 6px 0 0; color: #747c77; font-size: 10px; }
 .server-tools { display: flex; gap: 8px; }
 .search-box { display: flex; width: 216px; height: 34px; align-items: center; gap: 8px; padding: 0 9px; border: 1px solid #303534; border-radius: 5px; background: #17191a; color: #7c8580; transition: border-color .2s; }
@@ -299,7 +294,6 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .login-dialog-content { padding: 21px 19px 22px; }
     .section-heading { display: block; }
     .section-title-row { min-width: 0; }
-    .refresh-servers-button { margin-left: auto; white-space: nowrap; }
     .server-tools { margin-top: 12px; }
     .search-box { width: auto; height: 40px; min-width: 0; flex: 1; }
     .search-box input { font-size: 16px; }
@@ -328,8 +322,6 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .demo-badge { display: none; }
     .topbar-actions { gap: 5px; }
     .page-content { padding-right: 11px; padding-left: 11px; }
-    .section-title-row .refresh-button-label { display: none; }
-    .refresh-servers-button { width: 36px; height: 34px; justify-content: center; padding: 0; }
     .card-cover { height: 118px; }
     .page-footer { font-size: 7px; }
 }

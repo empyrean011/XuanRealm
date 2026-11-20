@@ -15,25 +15,16 @@ namespace CS2ServerMonitor.Web.Pages;
 public class IndexModel : PageModel
 {
     private const string CurrentStatusUrl = "https://list.darkrp.cn:9000/ServerList/CurrentStatus";
+    private const string FysGameMonitoringUrl = "https://api.gamemonitoring.net/servers?name=966082038&game=730&limit=30&offset=0";
     private const string ZedServersUrl = "https://s.zombieden.cn/api/open/servers";
     private const string UbWebSocketUrl = "wss://ws.moeub.cn/ws?files=0&appid=730";
+    private const string FysGroupId = "966082038";
     private const int UbZombieEscapeServerCount = 6;
     private static readonly TimeSpan SourceServerQueryTimeout = TimeSpan.FromSeconds(2);
     private static readonly SemaphoreSlim FysRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim GflRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim PseRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim UbRefreshLock = new(1, 1);
-    private static readonly SourceServerRecord[] FysZombieEscapeServers =
-    [
-        new() { Id = "55", Name = "僵尸逃跑 01#", Host = "110.42.9.155", Port = 27015, MaxPlayers = 64 },
-        new() { Id = "58", Name = "僵尸逃跑 02#", Host = "110.42.9.107", Port = 27025, MaxPlayers = 64 },
-        new() { Id = "59", Name = "僵尸逃跑 03#", Host = "110.42.9.139", Port = 27035, MaxPlayers = 64 },
-        new() { Id = "60", Name = "僵尸逃跑 04#", Host = "110.42.9.138", Port = 27045, MaxPlayers = 64 },
-        new() { Id = "61", Name = "僵尸逃跑 05#", Host = "110.42.9.138", Port = 27055, MaxPlayers = 64 },
-        new() { Id = "62", Name = "僵尸逃跑 06#", Host = "110.42.9.155", Port = 27065, MaxPlayers = 64 },
-        new() { Id = "64", Name = "僵尸逃跑 07#", Host = "110.42.9.139", Port = 27075, MaxPlayers = 64 },
-        new() { Id = "66", Name = "僵尸逃跑 08#", Host = "110.42.9.107", Port = 27085, MaxPlayers = 64 }
-    ];
     private static readonly SourceServerRecord GflServer =
         new() { Id = "1", Name = "GFL · 服务器 #1", Host = "74.91.124.21", Port = 27015, MaxPlayers = 64 };
     private static readonly SourceServerRecord PseServer =
@@ -588,30 +579,48 @@ public class IndexModel : PageModel
 
     private async Task<CommunityServerStatus[]> QueryFysServerStatusesAsync(CancellationToken cancellationToken)
     {
-        var statuses = new Dictionary<string, CommunityServerStatus>();
-        var pendingServers = FysZombieEscapeServers;
-
-        for (var attempt = 0; attempt < 2 && pendingServers.Length > 0; attempt++)
+        var client = _httpClientFactory.CreateClient();
+        var result = await client.GetFromJsonAsync<GameMonitoringServerSearchResponse>(
+            FysGameMonitoringUrl,
+            cancellationToken);
+        if (result?.Response?.Items is null)
         {
-            if (attempt > 0)
-            {
-                await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken);
-            }
-
-            var batch = await Task.WhenAll(pendingServers.Select(server =>
-                GetSourceServerStatusAsync("FYS", "僵尸逃跑", server, SourceServerQueryTimeout, cancellationToken)));
-
-            foreach (var status in batch)
-            {
-                statuses[status.Id] = status;
-            }
-
-            pendingServers = FysZombieEscapeServers
-                .Where(server => !statuses[server.Id].IsOnline)
-                .ToArray();
+            throw new JsonException("The FYS GameMonitoring API response did not contain a server list.");
         }
 
-        return statuses.Values
+        var statuses = new List<CommunityServerStatus>();
+        foreach (var server in result.Response.Items)
+        {
+            if (server.Game != 730 ||
+                server.Id <= 0 ||
+                string.IsNullOrWhiteSpace(server.Name) ||
+                !server.Name.Contains(FysGroupId, StringComparison.Ordinal) ||
+                !IPAddress.TryParse(server.Ip, out var ip) ||
+                server.Port is <= 0 or > 65535)
+            {
+                continue;
+            }
+
+            var map = server.Map?.Trim() ?? "";
+            var maxPlayers = Math.Max(0, server.MaxPlayers);
+            var players = Math.Clamp(server.NumPlayers - Math.Max(0, server.Bots), 0, maxPlayers);
+            statuses.Add(new CommunityServerStatus
+            {
+                Community = "FYS",
+                Id = server.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Name = server.Name,
+                Ip = ip.ToString(),
+                Port = server.Port,
+                Map = map,
+                MapDisplayName = map,
+                MapDifficulty = "僵尸逃跑",
+                Players = players,
+                MaxPlayers = maxPlayers,
+                IsOnline = server.Status ?? false
+            });
+        }
+
+        return statuses
             .OrderByDescending(server => server.IsOnline)
             .ThenByDescending(server => server.Players)
             .ToArray();

@@ -76,6 +76,51 @@ public sealed class SourceServerRecord
     public int MaxPlayers { get; init; }
 }
 
+public sealed class GameMonitoringServerSearchResponse
+{
+    [JsonPropertyName("response")]
+    public GameMonitoringServerSearchData? Response { get; init; }
+}
+
+public sealed class GameMonitoringServerSearchData
+{
+    [JsonPropertyName("items")]
+    public List<GameMonitoringServerRecord>? Items { get; init; }
+}
+
+public sealed class GameMonitoringServerRecord
+{
+    [JsonPropertyName("id")]
+    public long Id { get; init; }
+
+    [JsonPropertyName("game")]
+    public int Game { get; init; }
+
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    [JsonPropertyName("ip")]
+    public string? Ip { get; init; }
+
+    [JsonPropertyName("port")]
+    public int Port { get; init; }
+
+    [JsonPropertyName("map")]
+    public string? Map { get; init; }
+
+    [JsonPropertyName("numplayers")]
+    public int NumPlayers { get; init; }
+
+    [JsonPropertyName("maxplayers")]
+    public int MaxPlayers { get; init; }
+
+    [JsonPropertyName("bots")]
+    public int Bots { get; init; }
+
+    [JsonPropertyName("status")]
+    public bool? Status { get; init; }
+}
+
 public sealed class ZedServerListResponse
 {
     [JsonPropertyName("code")]
