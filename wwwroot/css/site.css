@@ -140,7 +140,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .section-title-row { display: flex; align-items: center; gap: 9px; }
 .section-title-row h2 { margin: 0; color: #ebede7; font: 600 17px Manrope, "Microsoft YaHei", sans-serif; letter-spacing: -.2px; }
-.section-count { display: grid; min-width: 20px; height: 19px; place-items: center; padding: 0 5px; border: 1px solid #343a35; border-radius: 5px; color: #a7b394; font: 10px "DM Mono", monospace; }
+.section-count { display: grid; min-width: 20px; height: 19px; place-items: center; padding: 0 5px; border: 1px solid #343a35; border-radius: 5px; color: #a7b394; font: 10px "DM Mono", monospace; transform: translateY(2px); }
 .section-heading p { margin: 6px 0 0; color: #747c77; font-size: 10px; }
 .server-tools { display: flex; gap: 8px; }
 .search-box { display: flex; width: 216px; height: 34px; align-items: center; gap: 8px; padding: 0 9px; border: 1px solid #303534; border-radius: 5px; background: #17191a; color: #7c8580; transition: border-color .2s; }
@@ -154,7 +154,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .sort-button svg { width: 14px; height: 14px; color: #7b837e; }
 .sort-button .sort-chevron { width: 12px; height: 12px; margin-left: 1px; transition: transform .18s; }
 .sort-button.ascending .sort-chevron { transform: rotate(180deg); }
-.updated-label { display: flex; flex: 1 1 180px; min-width: 0; align-items: center; justify-content: center; gap: 7px; color: #9aa29c; font-size: 11px; text-align: center; }
+.updated-label { display: flex; flex: 1 1 180px; min-width: 0; align-items: center; justify-content: center; gap: 7px; color: #9aa29c; font-size: 11px; text-align: center; transform: translateY(5px); }
 .updated-label > span { display: flex; align-items: center; gap: 7px; }
 .updated-label .live-dot { width: 6px; height: 6px; }
 .status-error-dot { width: 6px; height: 6px; border-radius: 50%; background: #d78376; box-shadow: 0 0 8px rgba(215, 131, 118, .3); }
