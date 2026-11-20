@@ -197,6 +197,18 @@
     </main>
 </div>
 <div class="toast-message" id="toastMessage" role="status" aria-live="polite"></div>
+<dialog class="login-dialog server-list-dialog" id="favoriteServersDialog" aria-labelledby="favoriteServersTitle">
+    <div class="login-dialog-content">
+        <div class="login-dialog-top">
+            <span class="brand-mark">XR</span>
+            <button class="login-dialog-close" id="closeFavoriteServersDialog" type="button" aria-label="关闭服务器列表">×</button>
+        </div>
+        <div class="login-eyebrow">LIVE SERVERS</div>
+        <h2 id="favoriteServersTitle">正在游玩的服务器</h2>
+        <p class="login-description" id="favoriteServersDescription"></p>
+        <div class="favorite-server-list" id="favoriteServerList"></div>
+    </div>
+</dialog>
 <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginDialogTitle">
     <div class="login-dialog-content">
         <div class="login-dialog-top">

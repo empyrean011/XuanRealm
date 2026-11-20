@@ -119,6 +119,17 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .community-coming-soon-icon { display: grid; width: 58px; height: 58px; margin-bottom: 8px; place-items: center; border: 1px solid #414a36; border-radius: 50%; background: #20251c; color: var(--accent); font-size: 25px; box-shadow: 0 0 28px rgba(201, 243, 106, .08); }
 .community-coming-soon strong { color: #e6e9df; font: 700 18px Manrope, "Microsoft YaHei", sans-serif; }
 .community-coming-soon p { margin: 0; color: #929991; font-size: 12px; }
+.favorite-map-card .favorite-card-content { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border-top: 1px solid #282d2c; }
+.favorite-server-count { color: #8e968f; font-size: 10px; }
+.view-favorite-servers { min-height: 30px; padding: 0 9px; border: 1px solid #424e34; border-radius: 5px; background: #242b1e; color: #d0e7a2; font-size: 10px; font-weight: 600; cursor: pointer; }
+.view-favorite-servers:hover { border-color: #89a94e; background: #303c22; }
+.server-list-dialog { width: min(620px, calc(100vw - 32px)); }
+.favorite-server-list { display: grid; max-height: min(480px, calc(100vh - 230px)); gap: 8px; overflow-y: auto; }
+.favorite-server-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid #303733; border-radius: 7px; background: #1c201e; }
+.favorite-server-info { min-width: 0; }
+.favorite-server-info strong { display: block; overflow: hidden; color: #e2e6dc; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-server-info span { display: block; margin-top: 5px; color: #879087; font-size: 10px; }
+.favorite-server-actions { display: flex; align-items: center; gap: 7px; }
 
 .servers-section { min-height: 400px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }

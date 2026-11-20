@@ -89,14 +89,20 @@ window.serverDashboard = {
             "请稍后重试，或检查网络连接。": "Please try again later or check your connection.",
             "社区服务器数据更新失败": "Failed to update community server data",
             "社区服务器实时更新于 {time}": "Community servers updated at {time}",
-            "已复制服务器地址：{ip}": "Copied server address: {ip}",
+            "已复制服务器指令：{command}": "Copied server command: {command}",
             "复制失败，请手动复制服务器地址。": "Copy failed. Please copy the server address manually.",
             "请在新标签页完成登录，成功后此页面会自动更新": "Complete sign-in in the new tab. This page will update automatically.",
             "已退出登录。": "Signed out.",
             "退出登录失败，请稍后重试。": "Sign-out failed. Please try again later.",
             "语言偏好保存失败，请检查浏览器存储设置。": "Could not save language preference. Check your browser storage settings.",
             "切换到英文": "Switch to English",
-            "切换到中文": "Switch to Chinese"
+            "切换到中文": "Switch to Chinese",
+            "关闭服务器列表": "Close server list",
+            "正在游玩的服务器": "Servers currently playing",
+            "查看服务器": "View servers",
+            "台服务器正在游玩": "servers currently playing",
+            "当前没有在线服务器在游玩这张地图。": "No online servers are currently playing this map.",
+            "{count} 台服务器": "{count} servers"
         };
         const chineseTranslations = new Map(
             Object.entries(englishTranslations).map(([chinese, english]) => [english, chinese]));
@@ -158,6 +164,10 @@ window.serverDashboard = {
         const emptyState = document.getElementById("emptyState");
         const favoritesGrid = document.getElementById("favoritesGrid");
         const favoritesEmpty = document.getElementById("favoritesEmpty");
+        const favoriteServersDialog = document.getElementById("favoriteServersDialog");
+        const favoriteServersTitle = document.getElementById("favoriteServersTitle");
+        const favoriteServersDescription = document.getElementById("favoriteServersDescription");
+        const favoriteServerList = document.getElementById("favoriteServerList");
         const toast = document.getElementById("toastMessage");
         const profileButton = document.getElementById("profileButton");
         const profileName = document.getElementById("profileName");
@@ -406,6 +416,83 @@ window.serverDashboard = {
             document.querySelectorAll(".server-card").forEach(ensureFavoriteButton);
         };
 
+        const normalizeMapName = (value) => (value || "")
+            .toLocaleLowerCase()
+            .replace(/^(ze[_\-]?|zm[_\-]?|mg[_\-]?)/, "")
+            .replace(/[^a-z0-9\u4e00-\u9fff]+/g, "")
+            .trim();
+
+        const findServersForMap = (mapName) => {
+            const normalizedFavorite = normalizeMapName(mapName);
+            if (!normalizedFavorite) return [];
+
+            return Array.from(grid.querySelectorAll(".live-server-card"))
+                .filter((card) => card.classList.contains("live-server-card"))
+                .map((card) => {
+                    const statusElement = card.querySelector(".server-online");
+                    const isOnline = Boolean(statusElement);
+                    const community = card.dataset.community || "";
+                    const name = card.querySelector("h3")?.textContent.trim() || `${community} Server`;
+                    const map = card.dataset.mapName || "";
+                    const mapDisplayName = card.querySelector(".server-meta > span:first-child")?.textContent.trim() || "";
+                    const ip = card.querySelector(".copy-ip")?.dataset.ip || "";
+                    const playersElement = card.querySelector(".player-count");
+                    const playersText = playersElement?.textContent.trim().replace(/\s+/g, " ") || "";
+                    return { isOnline, community, name, map, mapDisplayName, ip, playersText };
+                })
+                .filter((server) => server.isOnline &&
+                    [server.map, server.mapDisplayName].some((candidate) =>
+                        normalizeMapName(candidate) === normalizedFavorite));
+        };
+
+        const updateFavoriteServerButtons = () => {
+            document.querySelectorAll(".favorite-map-card").forEach((card) => {
+                const mapName = card.dataset.mapName || "";
+                const servers = findServersForMap(mapName);
+                let footer = card.querySelector(".favorite-card-content");
+                if (!footer) {
+                    footer = document.createElement("div");
+                    footer.className = "favorite-card-content";
+                    card.appendChild(footer);
+                }
+
+                footer.innerHTML = servers.length > 0
+                    ? `<span class="favorite-server-count">${translate("{count} 台服务器", { count: servers.length })}</span>
+                       <button class="view-favorite-servers" type="button" data-map-name="${escapeHtml(mapName)}">${translate("查看服务器")}</button>`
+                    : "";
+                footer.hidden = servers.length === 0;
+            });
+        };
+
+        const openFavoriteServers = (mapName) => {
+            const servers = findServersForMap(mapName);
+            favoriteServersTitle.textContent = translate("正在游玩的服务器");
+            favoriteServersDescription.textContent = `${mapName} · ${servers.length
+                ? translate("{count} 台服务器", { count: servers.length })
+                : translate("当前没有在线服务器在游玩这张地图。")}`;
+
+            if (servers.length === 0) {
+                favoriteServerList.innerHTML = `<div class="empty-state"><strong>${translate("暂无匹配的服务器")}</strong><p>${translate("当前没有在线服务器在游玩这张地图。")}</p></div>`;
+            } else {
+                favoriteServerList.innerHTML = servers.map((server) => {
+                    const ip = escapeHtml(server.ip);
+                    const steamAddress = ip.replace(":", ":");
+                    return `<div class="favorite-server-row">
+                        <div class="favorite-server-info">
+                            <strong>${escapeHtml(server.name)}</strong>
+                            <span>${escapeHtml(server.community)} · ${ip} · ${escapeHtml(server.playersText)}</span>
+                        </div>
+                        <div class="favorite-server-actions">
+                            <button class="copy-ip" type="button" data-ip="${ip}" aria-label="${translate("复制服务器 IP")}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+                            <a class="connect-button" href="steam://connect/${steamAddress}">${translate("连接")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+                        </div>
+                    </div>`;
+                }).join("");
+            }
+
+            if (!favoriteServersDialog.open) favoriteServersDialog.showModal();
+        };
+
         const renderFavorites = () => {
             favoritesGrid.innerHTML = favoriteMaps.map((favorite) => {
                 const mapName = escapeHtml(favorite.mapName);
@@ -422,6 +509,7 @@ window.serverDashboard = {
             }).join("");
             favoritesEmpty.hidden = favoriteMaps.length > 0;
             syncFavoriteButtons();
+            updateFavoriteServerButtons();
         };
 
         const persistFavorites = (favorites) => {
@@ -524,6 +612,7 @@ window.serverDashboard = {
             updateCommunityStatus();
             setCommunity(currentCommunity);
             syncFavoriteButtons();
+            updateFavoriteServerButtons();
             if (currentUser) {
                 const providerLabel = `${currentUser.provider || translate("账户")} ${translate("账户")}`;
                 profileCaption.textContent = providerLabel;
@@ -734,6 +823,7 @@ window.serverDashboard = {
                 grid.querySelectorAll(`[data-community="${community}"]`).forEach((card) => card.remove());
                 grid.insertAdjacentHTML("beforeend", result.servers.map(serverCardMarkup).join(""));
                 syncFavoriteButtons();
+                updateFavoriteServerButtons();
                 updateCommunityCounts();
                 sortCards();
                 updateCards();
@@ -822,12 +912,13 @@ window.serverDashboard = {
             if (!button) return;
 
             const ip = button.dataset.ip;
+            const command = `connect ${ip}`;
             try {
                 if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(ip);
+                    await navigator.clipboard.writeText(command);
                 } else {
                     const temporaryInput = document.createElement("textarea");
-                    temporaryInput.value = ip;
+                    temporaryInput.value = command;
                     temporaryInput.setAttribute("readonly", "");
                     temporaryInput.style.position = "fixed";
                     temporaryInput.style.opacity = "0";
@@ -839,7 +930,7 @@ window.serverDashboard = {
                 }
 
                 button.classList.add("copied");
-                showToast(translate("已复制服务器地址：{ip}", { ip }));
+                showToast(translate("已复制服务器指令：{command}", { command }));
                 window.setTimeout(() => button.classList.remove("copied"), 1000);
             } catch (error) {
                 showToast("复制失败，请手动复制服务器地址。");
@@ -848,6 +939,12 @@ window.serverDashboard = {
         });
 
         document.addEventListener("click", async (event) => {
+            const favoriteServerButton = event.target.closest(".view-favorite-servers");
+            if (favoriteServerButton) {
+                openFavoriteServers(favoriteServerButton.dataset.mapName);
+                return;
+            }
+
             const button = event.target.closest(".favorite-toggle");
             const card = button?.closest(".server-card");
             if (card) await toggleFavorite(card);
@@ -878,6 +975,37 @@ window.serverDashboard = {
         });
 
         document.getElementById("closeLoginDialog").addEventListener("click", () => loginDialog.close());
+        document.getElementById("closeFavoriteServersDialog").addEventListener("click", () => favoriteServersDialog.close());
+        favoriteServersDialog.addEventListener("click", (event) => {
+            if (event.target === favoriteServersDialog) favoriteServersDialog.close();
+        });
+        favoriteServerList.addEventListener("click", async (event) => {
+            const button = event.target.closest(".copy-ip");
+            if (!button) return;
+
+            const ip = button.dataset.ip;
+            const command = `connect ${ip}`;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(command);
+                } else {
+                    const temporaryInput = document.createElement("textarea");
+                    temporaryInput.value = command;
+                    temporaryInput.setAttribute("readonly", "");
+                    temporaryInput.style.position = "fixed";
+                    temporaryInput.style.opacity = "0";
+                    document.body.appendChild(temporaryInput);
+                    temporaryInput.select();
+                    const copied = document.execCommand("copy");
+                    temporaryInput.remove();
+                    if (!copied) throw new Error("Clipboard copy command was rejected.");
+                }
+                showToast(translate("已复制服务器指令：{command}", { command }));
+            } catch (error) {
+                showToast("复制失败，请手动复制服务器地址。");
+                console.error("Unable to copy server address.", error);
+            }
+        });
         loginDialog.addEventListener("click", (event) => {
             if (event.target === loginDialog) loginDialog.close();
         });
