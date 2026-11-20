@@ -18,6 +18,8 @@ public class IndexModel : PageModel
     private const string ZedServersUrl = "https://s.zombieden.cn/api/open/servers";
     private const string UbWebSocketUrl = "wss://ws.moeub.cn/ws?files=0&appid=730";
     private const int UbZombieEscapeServerCount = 6;
+    private static readonly TimeSpan SourceServerQueryTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan FysServerQueryTimeout = TimeSpan.FromSeconds(3);
     private static readonly SemaphoreSlim FysRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim GflRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim PseRefreshLock = new(1, 1);
@@ -170,7 +172,7 @@ public class IndexModel : PageModel
                 entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(5);
                 return new[]
                 {
-                    await GetSourceServerStatusAsync("GFL", "GFL", GflServer, cancellationToken)
+                    await GetSourceServerStatusAsync("GFL", "GFL", GflServer, SourceServerQueryTimeout, cancellationToken)
                 };
             });
 
@@ -201,7 +203,7 @@ public class IndexModel : PageModel
                 entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(5);
                 return new[]
                 {
-                    await GetSourceServerStatusAsync("PSE", "PSE", PseServer, cancellationToken)
+                    await GetSourceServerStatusAsync("PSE", "PSE", PseServer, SourceServerQueryTimeout, cancellationToken)
                 };
             });
 
@@ -590,7 +592,7 @@ public class IndexModel : PageModel
         var statuses = new Dictionary<string, CommunityServerStatus>();
         var pendingServers = FysZombieEscapeServers;
 
-        for (var attempt = 0; attempt < 2 && pendingServers.Length > 0; attempt++)
+        for (var attempt = 0; attempt < 3 && pendingServers.Length > 0; attempt++)
         {
             if (attempt > 0)
             {
@@ -598,7 +600,7 @@ public class IndexModel : PageModel
             }
 
             var batch = await Task.WhenAll(pendingServers.Select(server =>
-                GetSourceServerStatusAsync("FYS", "僵尸逃跑", server, cancellationToken)));
+                GetSourceServerStatusAsync("FYS", "僵尸逃跑", server, FysServerQueryTimeout, cancellationToken)));
 
             foreach (var status in batch)
             {
@@ -620,6 +622,7 @@ public class IndexModel : PageModel
         string community,
         string mapDifficulty,
         SourceServerRecord server,
+        TimeSpan queryTimeout,
         CancellationToken cancellationToken)
     {
         var host = server.Host;
@@ -634,7 +637,7 @@ public class IndexModel : PageModel
         };
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        timeout.CancelAfter(queryTimeout);
 
         try
         {
