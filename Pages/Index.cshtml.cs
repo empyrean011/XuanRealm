@@ -24,14 +24,14 @@ public class IndexModel : PageModel
     private static readonly SemaphoreSlim UbRefreshLock = new(1, 1);
     private static readonly SourceServerRecord[] FysZombieEscapeServers =
     [
-        new() { Id = "55", Name = "僵尸逃跑 01#", Host = "s1.cs2ze.com", Port = 27015, MaxPlayers = 64 },
-        new() { Id = "58", Name = "僵尸逃跑 02#", Host = "s2.cs2ze.com", Port = 27025, MaxPlayers = 64 },
-        new() { Id = "59", Name = "僵尸逃跑 03#", Host = "s3.cs2ze.com", Port = 27035, MaxPlayers = 64 },
-        new() { Id = "60", Name = "僵尸逃跑 04#", Host = "s4.cs2ze.com", Port = 27045, MaxPlayers = 64 },
-        new() { Id = "61", Name = "僵尸逃跑 05#", Host = "s5.cs2ze.com", Port = 27055, MaxPlayers = 64 },
-        new() { Id = "62", Name = "僵尸逃跑 06#", Host = "s6.cs2ze.com", Port = 27065, MaxPlayers = 64 },
-        new() { Id = "64", Name = "僵尸逃跑 07#", Host = "s7.cs2ze.com", Port = 27075, MaxPlayers = 64 },
-        new() { Id = "66", Name = "僵尸逃跑 08#", Host = "s8.cs2ze.com", Port = 27085, MaxPlayers = 64 }
+        new() { Id = "55", Name = "僵尸逃跑 01#", Host = "110.42.9.155", Port = 27015, MaxPlayers = 64 },
+        new() { Id = "58", Name = "僵尸逃跑 02#", Host = "110.42.9.107", Port = 27025, MaxPlayers = 64 },
+        new() { Id = "59", Name = "僵尸逃跑 03#", Host = "110.42.9.139", Port = 27035, MaxPlayers = 64 },
+        new() { Id = "60", Name = "僵尸逃跑 04#", Host = "110.42.9.138", Port = 27045, MaxPlayers = 64 },
+        new() { Id = "61", Name = "僵尸逃跑 05#", Host = "110.42.9.138", Port = 27055, MaxPlayers = 64 },
+        new() { Id = "62", Name = "僵尸逃跑 06#", Host = "110.42.9.155", Port = 27065, MaxPlayers = 64 },
+        new() { Id = "64", Name = "僵尸逃跑 07#", Host = "110.42.9.139", Port = 27075, MaxPlayers = 64 },
+        new() { Id = "66", Name = "僵尸逃跑 08#", Host = "110.42.9.107", Port = 27085, MaxPlayers = 64 }
     ];
     private static readonly SourceServerRecord GflServer =
         new() { Id = "1", Name = "GFL · 服务器 #1", Host = "74.91.124.21", Port = 27015, MaxPlayers = 64 };
