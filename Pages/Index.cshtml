@@ -17,7 +17,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
                 服务器总览
             </a>
-            <a class="side-link" href="#communities">
+            <a class="side-link" href="#communities" id="communitiesNavLink">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c.5-3 2.7-4.5 6-4.5s5.5 1.5 6 4.5M16 5.2a3.5 3.5 0 0 1 0 6.6M17 15c2.2.5 3.5 1.8 4 4"/></svg>
                 社区
             </a>
@@ -27,7 +27,7 @@
             </a>
         </nav>
 
-        <div class="sidebar-label community-heading" id="communities">社区列表</div>
+        <div class="sidebar-label community-heading" id="communitiesList">社区列表</div>
         <nav class="community-nav" aria-label="社区筛选">
             <button class="community-link community-selector selected" id="communitySelector" type="button" aria-expanded="false" aria-controls="communityOptions" aria-label="当前筛选：全部社区。展开社区选项">
                 <span class="community-dot dot-all" id="currentCommunityDot">✳</span><span id="currentCommunityName">全部社区</span><span class="community-total" id="currentCommunityCount">0</span>
@@ -160,6 +160,20 @@
                 <div class="empty-state" id="emptyState" hidden><span>⌕</span><strong>没有找到服务器</strong><p>试试其他关键词或切换社区筛选。</p></div>
                 <div class="grid-footer"><span>显示 <strong id="shownCount">12</strong> 台 / 共 <strong id="visibleCount">21</strong> 台服务器</span></div>
                 </section>
+            </section>
+
+            <section class="page-view community-view" id="communities" aria-labelledby="communityTitle" hidden>
+                <section class="welcome-row">
+                    <div>
+                        <div class="eyebrow"><span class="eyebrow-line"></span>XUANREALM COMMUNITY</div>
+                        <h1 id="communityTitle">社区<span class="title-period">.</span></h1>
+                    </div>
+                </section>
+                <div class="community-coming-soon" role="status">
+                    <span class="community-coming-soon-icon" aria-hidden="true">✳</span>
+                    <strong>社区功能正在开发中</strong>
+                    <p>敬请期待</p>
+                </div>
             </section>
 
             <section class="page-view favorites-view" id="favorites" aria-labelledby="favoritesTitle" hidden>

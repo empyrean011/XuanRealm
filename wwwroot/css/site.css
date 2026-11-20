@@ -115,6 +115,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .eyebrow-line { width: 16px; height: 1px; background: var(--accent); }
 h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", sans-serif; letter-spacing: -.8px; }
 .page-description { margin: 9px 0 0; color: #878e8a; font-size: 12px; }
+.community-coming-soon { display: grid; min-height: 360px; place-items: center; align-content: center; gap: 10px; border: 1px solid #2e3331; border-radius: 8px; background: linear-gradient(145deg, rgba(201, 243, 106, .035), rgba(23, 25, 26, .2)); text-align: center; }
+.community-coming-soon-icon { display: grid; width: 58px; height: 58px; margin-bottom: 8px; place-items: center; border: 1px solid #414a36; border-radius: 50%; background: #20251c; color: var(--accent); font-size: 25px; box-shadow: 0 0 28px rgba(201, 243, 106, .08); }
+.community-coming-soon strong { color: #e6e9df; font: 700 18px Manrope, "Microsoft YaHei", sans-serif; }
+.community-coming-soon p { margin: 0; color: #929991; font-size: 12px; }
 
 .servers-section { min-height: 400px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }

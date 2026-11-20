@@ -9,6 +9,8 @@ window.serverDashboard = {
             "XuanRealm 首页": "XuanRealm Home",
             "主导航": "Main navigation",
             "社区": "Community",
+            "社区功能正在开发中": "Community features are under development",
+            "敬请期待": "Stay tuned",
             "我的收藏": "My Favorites",
             "社区列表": "Communities",
             "社区筛选": "Community filter",
@@ -146,8 +148,10 @@ window.serverDashboard = {
         };
 
         const overviewView = document.getElementById("overview");
+        const communitiesView = document.getElementById("communities");
         const favoritesView = document.getElementById("favorites");
         const overviewNavLink = document.getElementById("overviewNavLink");
+        const communitiesNavLink = document.getElementById("communitiesNavLink");
         const favoritesNavLink = document.getElementById("favoritesNavLink");
         const breadcrumbTitle = document.getElementById("breadcrumbTitle");
         const searchInput = document.getElementById("serverSearch");
@@ -480,13 +484,16 @@ window.serverDashboard = {
 
         let currentPage = null;
         const updatePageView = () => {
+            const showCommunities = window.location.hash === "#communities";
             const showFavorites = window.location.hash === "#favorites";
-            const nextPage = showFavorites ? "favorites" : "overview";
-            overviewView.hidden = showFavorites;
+            const nextPage = showCommunities ? "communities" : showFavorites ? "favorites" : "overview";
+            overviewView.hidden = showCommunities || showFavorites;
+            communitiesView.hidden = !showCommunities;
             favoritesView.hidden = !showFavorites;
-            overviewNavLink.classList.toggle("active", !showFavorites);
+            overviewNavLink.classList.toggle("active", !showCommunities && !showFavorites);
+            communitiesNavLink.classList.toggle("active", showCommunities);
             favoritesNavLink.classList.toggle("active", showFavorites);
-            breadcrumbTitle.textContent = showFavorites ? "我的收藏" : "服务器总览";
+            breadcrumbTitle.textContent = showCommunities ? "社区" : showFavorites ? "我的收藏" : "服务器总览";
             if (showFavorites) renderFavorites();
             translateDocument();
             document.title = "玄域 - XuanRealm";
@@ -785,12 +792,6 @@ window.serverDashboard = {
 
         communitySelector.addEventListener("click", () => {
             setCommunityOptionsOpen(communitySelector.getAttribute("aria-expanded") !== "true");
-        });
-        document.querySelector('.side-link[href="#communities"]').addEventListener("click", (event) => {
-            if (!window.matchMedia("(max-width: 620px)").matches) return;
-            event.preventDefault();
-            setCommunityOptionsOpen(true);
-            communitySelector.focus();
         });
         window.addEventListener("resize", () => {
             if (communitySelector.getAttribute("aria-expanded") === "true") setCommunityOptionsOpen(true);
