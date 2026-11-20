@@ -20,6 +20,7 @@ window.serverDashboard = {
             "点击登录": "Sign in",
             "玄域 · 实时监控": "XuanRealm · Live Monitoring",
             "通知": "Notifications",
+            "暂无新通知": "No new notifications",
             "帮助": "Help",
             "服务器": "Servers",
             "正在连接社区服务器": "Connecting to community servers",
@@ -107,6 +108,8 @@ window.serverDashboard = {
         const chineseTranslations = new Map(
             Object.entries(englishTranslations).map(([chinese, english]) => [english, chinese]));
         const languageToggle = document.getElementById("languageToggle");
+        const notificationButton = document.getElementById("notificationButton");
+        const notificationPopover = document.getElementById("notificationPopover");
         let currentLanguage = "zh-CN";
         try {
             currentLanguage = localStorage.getItem("xuanrealm.language") === "en" ? "en" : "zh-CN";
@@ -959,6 +962,23 @@ window.serverDashboard = {
                 showToast("语言偏好保存失败，请检查浏览器存储设置。");
             }
             applyLanguage();
+        });
+
+        const setNotificationPopoverOpen = (isOpen) => {
+            notificationPopover.hidden = !isOpen;
+            notificationButton.setAttribute("aria-expanded", isOpen.toString());
+        };
+        notificationButton.addEventListener("click", () => {
+            setNotificationPopoverOpen(notificationPopover.hidden);
+        });
+        document.addEventListener("click", (event) => {
+            if (!event.target.closest(".notification-menu")) setNotificationPopoverOpen(false);
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !notificationPopover.hidden) {
+                setNotificationPopoverOpen(false);
+                notificationButton.focus();
+            }
         });
 
         grid.addEventListener("click", (event) => {

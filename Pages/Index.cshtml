@@ -64,10 +64,15 @@
             <div class="topbar-actions">
                 <span class="demo-badge"><span></span>玄域 · 实时监控</span>
                 <button class="language-toggle" id="languageToggle" type="button" aria-label="切换到英文" title="切换到英文">EN</button>
-                <button class="icon-button notification-button" type="button" aria-label="通知">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-                    <i></i>
-                </button>
+                <div class="notification-menu">
+                    <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="通知" aria-expanded="false" aria-controls="notificationPopover">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                    </button>
+                    <section class="notification-popover" id="notificationPopover" aria-labelledby="notificationTitle" hidden>
+                        <h2 id="notificationTitle">通知</h2>
+                        <p>暂无新通知</p>
+                    </section>
+                </div>
                 <button class="help-button" type="button" aria-label="帮助">?</button>
             </div>
         </header>

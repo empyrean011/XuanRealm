@@ -106,7 +106,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .language-toggle:hover { border-color: #68745a; color: var(--accent); }
 .icon-button, .help-button { display: grid; width: 27px; height: 27px; position: relative; place-items: center; padding: 0; border: 0; background: transparent; color: #848b87; cursor: pointer; }
 .icon-button svg { width: 16px; height: 16px; }
-.notification-button i { position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.notification-menu { position: relative; }
+.notification-popover { position: absolute; z-index: 15; top: calc(100% + 12px); right: 0; width: min(320px, calc(100vw - 24px)); padding: 16px; border: 1px solid #343b36; border-radius: 8px; background: #171a19; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+.notification-popover[hidden] { display: none; }
+.notification-popover::before { position: absolute; top: -6px; right: 8px; width: 10px; height: 10px; border-top: 1px solid #343b36; border-left: 1px solid #343b36; background: #171a19; content: ""; transform: rotate(45deg); }
+.notification-popover h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid #2b302d; color: #e6e9e3; font: 600 13px Manrope, "Microsoft YaHei", sans-serif; }
+.notification-popover p { margin: 0; padding: 25px 8px; color: #858d87; font-size: 11px; text-align: center; }
 .help-button { width: 20px; height: 20px; border: 1px solid #464d49; border-radius: 50%; color: #aab0ac; font: 11px "DM Mono", monospace; }
 .page-content { max-width: 1512px; margin: 0 auto; padding: 39px 46px 24px; }
 .page-view[hidden] { display: none; }
