@@ -149,9 +149,9 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .search-box input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #e1e5de; font-size: 10px; }
 .search-box input::placeholder { color: #6e7571; }
 .search-box kbd { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid #363c39; border-radius: 3px; color: #767d78; font: 10px "DM Mono", monospace; }
-.sort-button { display: flex; height: 34px; align-items: center; gap: 7px; padding: 0 9px; border: 1px solid #303534; border-radius: 5px; background: #17191a; color: #a5aba7; font-size: 10px; cursor: pointer; }
+.sort-button { display: flex; width: 104px; height: 34px; flex: 0 0 104px; align-items: center; justify-content: center; gap: 7px; padding: 0 9px; border: 1px solid #303534; border-radius: 5px; background: #17191a; color: #a5aba7; font-size: 10px; white-space: nowrap; cursor: pointer; }
 .sort-button:hover { border-color: #51594d; }
-.sort-button svg { width: 14px; height: 14px; color: #7b837e; }
+.sort-button svg { width: 14px; height: 14px; flex: 0 0 auto; color: #7b837e; }
 .sort-button .sort-chevron { width: 12px; height: 12px; margin-left: 1px; transition: transform .18s; }
 .sort-button.ascending .sort-chevron { transform: rotate(180deg); }
 .updated-label { display: flex; flex: 1 1 180px; min-width: 0; align-items: center; justify-content: center; gap: 7px; color: #9aa29c; font-size: 11px; text-align: center; transform: translateY(5px); }
