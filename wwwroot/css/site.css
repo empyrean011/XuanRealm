@@ -100,7 +100,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .breadcrumb-slash { color: #434947; }
 .breadcrumb strong { color: #d9ddd8; font-weight: 500; }
 .topbar-actions { display: flex; align-items: center; gap: 19px; }
-.demo-badge { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #37392e; border-radius: 4px; color: #bdc39f; font: 9px "DM Mono", monospace; letter-spacing: .3px; }
+.demo-badge { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #37392e; border-radius: 4px; color: #bdc39f; font: 500 10px Manrope, "Microsoft YaHei", sans-serif; }
 .demo-badge span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .language-toggle { min-width: 40px; height: 27px; padding: 0 7px; border: 1px solid #373c38; border-radius: 4px; background: transparent; color: #c3c9c1; font: 10px "DM Mono", monospace; cursor: pointer; }
 .language-toggle:hover { border-color: #68745a; color: var(--accent); }
