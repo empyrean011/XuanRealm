@@ -11,7 +11,13 @@
             <span class="brand-name">XuanRealm<span class="brand-period">.</span></span>
         </a>
 
-        <div class="sidebar-label">CS2</div>
+        <label class="game-selector">
+            <span>游戏</span>
+            <select id="gameSelector" aria-label="选择游戏">
+                <option value="cs2">CS2</option>
+                <option value="css">CSS</option>
+            </select>
+        </label>
         <nav class="side-nav" aria-label="主导航">
             <a class="side-link active" href="#overview" id="overviewNavLink">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
@@ -34,14 +40,16 @@
             </button>
             <div class="community-options" id="communityOptions" aria-hidden="true" inert>
                 <button class="community-link" type="button" data-filter="all" aria-pressed="true">
-                    <span class="community-dot dot-all">✳</span><span>全部社区</span><span class="community-total" data-community-count="all">21</span>
+                    <span class="community-dot dot-all">✳</span><span id="allCommunitiesLabel">全部社区</span><span class="community-total" data-community-count="all">21</span>
                 </button>
-                <button class="community-link" type="button" data-filter="EXG" aria-pressed="false"><span class="community-dot exg">E</span><span>EXG</span><span class="community-total" data-community-count="EXG">加载中</span></button>
-                <button class="community-link" type="button" data-filter="FYS" aria-pressed="false"><span class="community-dot fys">F</span><span>FYS</span><span class="community-total" data-community-count="FYS">加载中</span></button>
-                <button class="community-link" type="button" data-filter="UB" aria-pressed="false"><span class="community-dot ub">U</span><span>UB</span><span class="community-total" data-community-count="UB">加载中</span></button>
-                <button class="community-link" type="button" data-filter="ZED" aria-pressed="false"><span class="community-dot zed">Z</span><span>ZED</span><span class="community-total" data-community-count="ZED">加载中</span></button>
-                <button class="community-link" type="button" data-filter="GFL" aria-pressed="false"><span class="community-dot gfl">G</span><span>GFL</span><span class="community-total" data-community-count="GFL">加载中</span></button>
-                <button class="community-link" type="button" data-filter="PSE" aria-pressed="false"><span class="community-dot pse">P</span><span>PSE</span><span class="community-total" data-community-count="PSE">加载中</span></button>
+                <button class="community-link" type="button" data-filter="EXG" data-game="cs2" aria-pressed="false"><span class="community-dot exg">E</span><span>EXG</span><span class="community-total" data-community-count="EXG">加载中</span></button>
+                <button class="community-link" type="button" data-filter="FYS" data-game="cs2" aria-pressed="false"><span class="community-dot fys">F</span><span>FYS</span><span class="community-total" data-community-count="FYS">加载中</span></button>
+                <button class="community-link" type="button" data-filter="UB" data-game="cs2" aria-pressed="false"><span class="community-dot ub">U</span><span>UB</span><span class="community-total" data-community-count="UB">加载中</span></button>
+                <button class="community-link" type="button" data-filter="ZED" data-game="cs2" aria-pressed="false"><span class="community-dot zed">Z</span><span>ZED</span><span class="community-total" data-community-count="ZED">加载中</span></button>
+                <button class="community-link" type="button" data-filter="GFL" data-game="cs2" aria-pressed="false"><span class="community-dot gfl">G</span><span>GFL</span><span class="community-total" data-community-count="GFL">加载中</span></button>
+                <button class="community-link" type="button" data-filter="PSE" data-game="cs2" aria-pressed="false"><span class="community-dot pse">P</span><span>PSE</span><span class="community-total" data-community-count="PSE">加载中</span></button>
+                <button class="community-link" type="button" data-filter="UNLOZE" data-game="css" aria-pressed="false" hidden><span class="community-dot unloze">U</span><span>UNLOZE</span><span class="community-total" data-community-count="UNLOZE">0</span></button>
+                <button class="community-link" type="button" data-filter="NIDE" data-game="css" aria-pressed="false" hidden><span class="community-dot nide">N</span><span>NIDE</span><span class="community-total" data-community-count="NIDE">0</span></button>
             </div>
         </nav>
 
@@ -60,7 +68,7 @@
 
     <main class="main-panel">
         <header class="topbar">
-            <div class="breadcrumb"><span>CS2</span><span class="breadcrumb-slash">/</span><strong id="breadcrumbTitle">服务器总览</strong></div>
+            <div class="breadcrumb"><span id="gameBreadcrumb">CS2</span><span class="breadcrumb-slash">/</span><strong id="breadcrumbTitle">服务器总览</strong></div>
             <div class="topbar-actions">
                 <span class="demo-badge"><span></span>玄域 · 实时监控</span>
                 <button class="language-toggle" id="languageToggle" type="button" aria-label="切换到英文" title="切换到英文">EN</button>
@@ -81,9 +89,9 @@
             <section class="page-view overview-view" id="overview">
                 <section class="welcome-row">
                     <div>
-                        <div class="eyebrow"><span class="eyebrow-line"></span>COUNTER-STRIKE 2 COMMUNITY SERVER</div>
+                        <div class="eyebrow"><span class="eyebrow-line"></span><span id="gameEyebrow">COUNTER-STRIKE 2 COMMUNITY SERVER</span></div>
                         <h1>服务器总览<span class="title-period">.</span></h1>
-                        <p class="page-description">寻找你最喜欢的僵尸逃跑服务器。所有社区，一目了然。</p>
+                        <p class="page-description" id="gameDescription">寻找你最喜欢的僵尸逃跑服务器。所有社区，一目了然。</p>
                     </div>
                 </section>
 
@@ -197,7 +205,7 @@
                 </div>
             </section>
 
-            <footer class="page-footer"><span>© 2026 XUANREALM</span><span>为玩家而造 <i>✳</i></span><span>CS2 COMMUNITY SERVER</span></footer>
+            <footer class="page-footer"><span>© 2026 XUANREALM</span><span>为玩家而造 <i>✳</i></span><span id="gameFooterLabel">CS2 COMMUNITY SERVER</span></footer>
         </div>
     </main>
 </div>

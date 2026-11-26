@@ -14,7 +14,10 @@ window.serverDashboard = {
             "我的收藏": "My Favorites",
             "社区列表": "Communities",
             "社区筛选": "Community filter",
+            "游戏": "Game",
+            "选择游戏": "Choose game",
             "全部社区": "All Communities",
+            "全部服务器": "All Servers",
             "加载中": "Loading",
             "监控服务正常": "Monitoring Service Working",
             "点击登录": "Sign in",
@@ -24,6 +27,10 @@ window.serverDashboard = {
             "帮助": "Help",
             "服务器": "Servers",
             "正在连接社区服务器": "Connecting to community servers",
+            "正在连接 CSS 社区服务器": "Connecting to CSS community servers",
+            "CSS 服务器数据更新失败": "Failed to update CSS server data",
+            "CSS 社区服务器实时更新于 {time}": "CSS servers updated at {time}",
+            "游戏偏好保存失败，请检查浏览器存储设置。": "Could not save the game preference. Check your browser storage settings.",
             "搜索地图...": "Search maps...",
             "搜索服务器或地图": "Search servers or maps",
             "玩家人数": "Players",
@@ -108,6 +115,11 @@ window.serverDashboard = {
         const chineseTranslations = new Map(
             Object.entries(englishTranslations).map(([chinese, english]) => [english, chinese]));
         const languageToggle = document.getElementById("languageToggle");
+        const gameSelector = document.getElementById("gameSelector");
+        const gameBreadcrumb = document.getElementById("gameBreadcrumb");
+        const gameEyebrow = document.getElementById("gameEyebrow");
+        const gameDescription = document.getElementById("gameDescription");
+        const gameFooterLabel = document.getElementById("gameFooterLabel");
         const notificationButton = document.getElementById("notificationButton");
         const notificationPopover = document.getElementById("notificationPopover");
         let currentLanguage = "zh-CN";
@@ -197,10 +209,20 @@ window.serverDashboard = {
         const currentCommunityName = document.getElementById("currentCommunityName");
         const currentCommunityDot = document.getElementById("currentCommunityDot");
         const currentCommunityCount = document.getElementById("currentCommunityCount");
+        const allCommunitiesLabel = document.getElementById("allCommunitiesLabel");
         let currentCommunity = "all";
+        const communityByGame = { cs2: "all", css: "all" };
+        let currentGame = "cs2";
+        try {
+            currentGame = localStorage.getItem("xuanrealm.game") === "css" ? "css" : "cs2";
+        } catch (error) {
+            console.error("Unable to read the saved game preference.", error);
+        }
         let ascending = false;
         let communityStatus = "connecting";
         let communityLastUpdatedAt;
+        let cssStatus = "connecting";
+        let cssLastUpdatedAt;
         let toastTimer;
         const refreshInProgress = new Set();
         let refreshCycleInProgress = false;
@@ -248,7 +270,7 @@ window.serverDashboard = {
                 : null;
             if (nextFavoriteStorageKey !== currentFavoriteStorageKey) {
                 currentFavoriteStorageKey = nextFavoriteStorageKey;
-                favoriteMaps = loadFavorites(currentFavoriteStorageKey);
+                favoriteMaps = loadFavorites(favoriteStorageKeyForGame(currentGame));
                 syncFavoriteButtons();
                 renderFavorites();
             }
@@ -355,6 +377,11 @@ window.serverDashboard = {
         };
 
         let favoriteMaps = [];
+        const favoriteStorageKeyForGame = (game) => {
+            if (!currentFavoriteStorageKey) return null;
+            return game === "css" ? `${currentFavoriteStorageKey}.css` : currentFavoriteStorageKey;
+        };
+
         const loadFavorites = (storageKey) => {
             if (!storageKey) return [];
 
@@ -430,7 +457,7 @@ window.serverDashboard = {
             if (!normalizedFavorite) return [];
 
             return Array.from(grid.querySelectorAll(".live-server-card"))
-                .filter((card) => card.classList.contains("live-server-card"))
+                .filter((card) => (card.dataset.game || "cs2") === currentGame)
                 .map((card) => {
                     const statusElement = card.querySelector(".server-online");
                     const isOnline = Boolean(statusElement);
@@ -522,7 +549,7 @@ window.serverDashboard = {
             }
 
             try {
-                localStorage.setItem(currentFavoriteStorageKey, JSON.stringify(favorites));
+                localStorage.setItem(favoriteStorageKeyForGame(currentGame), JSON.stringify(favorites));
                 return true;
             } catch (error) {
                 console.error("Unable to save map favorites.", error);
@@ -597,6 +624,19 @@ window.serverDashboard = {
 
         const updateCommunityStatus = () => {
             const updatedLabel = document.getElementById("communityUpdatedLabel");
+            if (currentGame === "css") {
+                if (cssStatus === "failed") {
+                    updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("CSS 服务器数据更新失败")}`;
+                } else if (cssStatus === "updated" && cssLastUpdatedAt) {
+                    const time = cssLastUpdatedAt.toLocaleTimeString(
+                        currentLanguage === "en" ? "en-US" : "zh-CN",
+                        { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                    updatedLabel.innerHTML = `<span class="live-dot"></span>${translate("CSS 社区服务器实时更新于 {time}", { time })}`;
+                } else {
+                    updatedLabel.innerHTML = `<i class="live-dot"></i>${translate("正在连接 CSS 社区服务器")}`;
+                }
+                return;
+            }
             if (communityStatus === "failed") {
                 updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("社区服务器数据更新失败")}`;
             } else if (communityStatus === "updated" && communityLastUpdatedAt) {
@@ -612,6 +652,7 @@ window.serverDashboard = {
         const applyLanguage = () => {
             document.documentElement.lang = currentLanguage;
             translateDocument();
+            updateGameLabels();
             updateCommunityStatus();
             setCommunity(currentCommunity);
             syncFavoriteButtons();
@@ -639,20 +680,52 @@ window.serverDashboard = {
 
             serverCards = Array.from(grid.querySelectorAll(".server-card"));
             serverCards.forEach((card) => {
+                const gameMatches = (card.dataset.game || "cs2") === currentGame;
                 const communityMatches = currentCommunity === "all" || card.dataset.community === currentCommunity;
                 const searchableText = `${card.dataset.search || ""} ${card.textContent}`.toLocaleLowerCase();
                 const searchMatches = !query || searchableText.includes(query);
-                card.hidden = !communityMatches || !searchMatches;
+                card.hidden = !gameMatches || !communityMatches || !searchMatches;
                 if (!card.hidden) shown += 1;
             });
 
             shownCount.textContent = shown.toString();
             emptyState.hidden = shown !== 0;
+            emptyState.querySelector("strong").textContent = translate("没有找到服务器");
+            emptyState.querySelector("p").textContent = translate("试试其他关键词或切换社区筛选。");
+        };
+
+        const updateGameLabels = () => {
+            const isCss = currentGame === "css";
+            gameBreadcrumb.textContent = isCss ? "CSS" : "CS2";
+            gameEyebrow.textContent = isCss
+                ? "COUNTER-STRIKE: SOURCE COMMUNITY SERVERS"
+                : "COUNTER-STRIKE 2 COMMUNITY SERVER";
+            gameFooterLabel.textContent = isCss
+                ? "COUNTER-STRIKE: SOURCE COMMUNITY SERVERS"
+                : "CS2 COMMUNITY SERVER";
+            gameDescription.textContent = translate("寻找你最喜欢的僵尸逃跑服务器。所有社区，一目了然。");
+        };
+
+        const setGame = (game) => {
+            currentGame = game === "css" ? "css" : "cs2";
+            currentCommunity = communityByGame[currentGame];
+            gameSelector.value = currentGame;
+            favoriteMaps = loadFavorites(favoriteStorageKeyForGame(currentGame));
+            syncFavoriteButtons();
+            renderFavorites();
+            updateGameLabels();
+            updateCommunityStatus();
+            updateCommunityCounts();
+            setCommunity("all");
         };
 
         const setCommunity = (community) => {
             currentCommunity = community;
-            const communityName = community === "all" ? translate("全部社区") : community;
+            communityByGame[currentGame] = community;
+            const communityName = community === "all"
+                ? translate(currentGame === "css" ? "全部服务器" : "全部社区")
+                : community;
+            allCommunitiesLabel.textContent = translate(currentGame === "css" ? "全部服务器" : "全部社区");
             currentCommunityName.textContent = communityName;
             currentCommunityDot.className = `community-dot ${community === "all" ? "dot-all" : community.toLocaleLowerCase()}`;
             currentCommunityDot.textContent = community === "all" ? "✳" : community.charAt(0);
@@ -661,11 +734,15 @@ window.serverDashboard = {
                 const selected = filter.dataset.filter === community;
                 filter.classList.toggle("selected", selected);
                 filter.setAttribute("aria-pressed", selected.toString());
-                if (communityOptions.contains(filter)) filter.hidden = selected;
+                if (communityOptions.contains(filter)) {
+                    filter.hidden = (filter.dataset.game && filter.dataset.game !== currentGame) || selected;
+                }
             });
+            const gameCards = Array.from(grid.querySelectorAll(".server-card"))
+                .filter((card) => (card.dataset.game || "cs2") === currentGame);
             const selectedCount = community === "all"
-                ? grid.querySelectorAll(".server-card").length
-                : grid.querySelectorAll(`.server-card[data-community="${community}"]`).length;
+                ? gameCards.length
+                : gameCards.filter((card) => card.dataset.community === community).length;
             currentCommunityCount.textContent = selectedCount.toString();
             updateCards();
         };
@@ -693,7 +770,8 @@ window.serverDashboard = {
         };
 
         const sortCards = () => {
-            serverCards = Array.from(grid.querySelectorAll(".server-card"));
+            serverCards = Array.from(grid.querySelectorAll(".server-card"))
+                .filter((card) => (card.dataset.game || "cs2") === currentGame);
             serverCards.sort((left, right) => {
                 const difference = Number(left.dataset.players) - Number(right.dataset.players);
                 return ascending ? difference : -difference;
@@ -701,7 +779,8 @@ window.serverDashboard = {
         };
 
         const updateCommunityCounts = () => {
-            const cards = Array.from(grid.querySelectorAll(".server-card"));
+            const cards = Array.from(grid.querySelectorAll(".server-card"))
+                .filter((card) => (card.dataset.game || "cs2") === currentGame);
             const countFor = (community) => cards.filter((card) => card.dataset.community === community);
             const updateCommunityCount = (community, servers) => {
                 document.querySelectorAll(`[data-community-count="${community}"]`).forEach((element) => {
@@ -716,6 +795,8 @@ window.serverDashboard = {
             updateCommunityCount("ZED", countFor("ZED"));
             updateCommunityCount("GFL", countFor("GFL"));
             updateCommunityCount("PSE", countFor("PSE"));
+            updateCommunityCount("UNLOZE", countFor("UNLOZE"));
+            updateCommunityCount("NIDE", countFor("NIDE"));
             document.querySelectorAll('[data-community-count="all"]').forEach((element) => {
                 element.textContent = totalCount.toString();
             });
@@ -724,7 +805,7 @@ window.serverDashboard = {
             document.getElementById("visibleCount").textContent = totalCount.toString();
         };
 
-        const serverCardMarkup = (server) => {
+        const serverCardMarkup = (server, game = "cs2") => {
             const community = server.community;
             const communityClass = community.toLocaleLowerCase();
             const name = escapeHtml(server.name);
@@ -745,7 +826,7 @@ window.serverDashboard = {
                 ? `<a class="connect-button" href="${connectUrl}">${translate("连接")}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`
                 : '<a class="connect-button disabled-connect" href="#" aria-disabled="true">离线</a>';
 
-            return `<article class="server-card live-server-card" data-community="${community}" data-players="${server.players}" data-search="${escapeHtml(`${name} ${mapSearch} ${community} 僵尸逃跑`)}" data-map-name="${escapeHtml(server.map)}">
+            return `<article class="server-card live-server-card" data-game="${game}" data-community="${community}" data-players="${server.players}" data-search="${escapeHtml(`${name} ${mapSearch} ${community} 僵尸逃跑`)}" data-map-name="${escapeHtml(server.map)}">
                 <div class="card-cover cover-live">
                     ${mapImage}
                     <span class="cover-map-label">${mapCode}</span>
@@ -774,7 +855,7 @@ window.serverDashboard = {
                 if (!response.ok) throw new Error(`Map image request failed with status ${response.status}.`);
                 const result = await response.json();
 
-                grid.querySelectorAll(".live-server-card").forEach((card) => {
+                grid.querySelectorAll('.live-server-card[data-game="cs2"]').forEach((card) => {
                     const imageUrl = result.images?.[card.dataset.mapName];
                     if (!imageUrl) return;
 
@@ -787,6 +868,8 @@ window.serverDashboard = {
                     image.src = imageUrl;
                     cover.prepend(image);
                 });
+
+                if (currentGame !== "cs2") return;
 
                 let favoritesChanged = false;
                 const updatedFavorites = favoriteMaps.map((favorite) => {
@@ -823,28 +906,60 @@ window.serverDashboard = {
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || `Server status request failed with status ${response.status}.`);
 
-                grid.querySelectorAll(`[data-community="${community}"]`).forEach((card) => card.remove());
-                grid.insertAdjacentHTML("beforeend", result.servers.map(serverCardMarkup).join(""));
+                grid.querySelectorAll(`[data-community="${community}"]`).forEach((card) => {
+                    if ((card.dataset.game || "cs2") === "cs2") card.remove();
+                });
+                grid.insertAdjacentHTML("beforeend", result.servers.map((server) => serverCardMarkup(server)).join(""));
                 syncFavoriteButtons();
                 updateFavoriteServerButtons();
                 updateCommunityCounts();
                 sortCards();
                 updateCards();
 
-                document.getElementById("emptyState").querySelector("strong").textContent = translate("暂无匹配的服务器");
-                document.getElementById("emptyState").querySelector("p").textContent = translate("试试其他关键词或切换社区筛选。");
                 loadMapImages(result.servers);
                 return true;
             } catch (error) {
-                document.getElementById("emptyState").querySelector("strong").textContent = translate(
-                    "{community} 实时数据暂不可用",
-                    { community });
-                document.getElementById("emptyState").querySelector("p").textContent = translate(error.message || "请稍后重试，或检查网络连接。");
-                if (serverCards.length === 0) document.getElementById("emptyState").hidden = false;
+                if (currentGame === "cs2") {
+                    document.getElementById("emptyState").querySelector("strong").textContent = translate(
+                        "{community} 实时数据暂不可用",
+                        { community });
+                    document.getElementById("emptyState").querySelector("p").textContent = translate(error.message || "请稍后重试，或检查网络连接。");
+                    if (serverCards.length === 0) document.getElementById("emptyState").hidden = false;
+                }
                 console.error(`Unable to refresh ${community} server status.`, error);
                 return false;
             } finally {
                 refreshInProgress.delete(community);
+            }
+        };
+
+        const refreshCssLiveServers = async () => {
+            if (refreshInProgress.has("CSS")) return false;
+            refreshInProgress.add("CSS");
+            try {
+                const response = await fetch("?handler=CssZombieEscapeServers", { cache: "no-store" });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || `CSS server status request failed with status ${response.status}.`);
+
+                grid.querySelectorAll('.server-card[data-game="css"]').forEach((card) => card.remove());
+                grid.insertAdjacentHTML("beforeend", result.servers.map((server) => serverCardMarkup(server, "css")).join(""));
+                syncFavoriteButtons();
+                updateFavoriteServerButtons();
+                updateCommunityCounts();
+                sortCards();
+                updateCards();
+
+                cssStatus = "updated";
+                cssLastUpdatedAt = new Date();
+                updateCommunityStatus();
+                return true;
+            } catch (error) {
+                cssStatus = "failed";
+                updateCommunityStatus();
+                console.error("Unable to refresh CSS server status.", error);
+                return false;
+            } finally {
+                refreshInProgress.delete("CSS");
             }
         };
 
@@ -903,6 +1018,15 @@ window.serverDashboard = {
         });
 
         searchInput.addEventListener("input", updateCards);
+        gameSelector.addEventListener("change", () => {
+            setGame(gameSelector.value);
+            try {
+                localStorage.setItem("xuanrealm.game", currentGame);
+            } catch (error) {
+                console.error("Unable to save the game preference.", error);
+                showToast("游戏偏好保存失败，请检查浏览器存储设置。");
+            }
+        });
         sortButton.addEventListener("click", () => {
             ascending = !ascending;
             sortButton.classList.toggle("ascending", ascending);
@@ -1052,13 +1176,14 @@ window.serverDashboard = {
             }
         });
 
-        grid.querySelectorAll('[data-community="EXG"]').forEach((card) => card.remove());
-        grid.querySelectorAll('[data-community="FYS"]').forEach((card) => card.remove());
-        grid.querySelectorAll('[data-community="UB"]').forEach((card) => card.remove());
-        grid.querySelectorAll('[data-community="ZED"]').forEach((card) => card.remove());
-        grid.querySelectorAll('[data-community="GFL"]').forEach((card) => card.remove());
+        grid.querySelectorAll(".server-card").forEach((card) => {
+            const community = card.dataset.community;
+            const isCs2 = (card.dataset.game || "cs2") === "cs2";
+            if (isCs2 && ["EXG", "FYS", "UB", "ZED", "GFL"].includes(community)) card.remove();
+        });
         syncFavoriteButtons();
         renderFavorites();
+        gameSelector.value = currentGame;
         updatePageView();
         updateCards();
         updateCommunityCounts();
@@ -1066,6 +1191,8 @@ window.serverDashboard = {
         applyLanguage();
         refreshAccountDisplay();
         refreshAllLiveServers();
+        refreshCssLiveServers();
         window.setInterval(refreshAllLiveServers, 60_000);
+        window.setInterval(refreshCssLiveServers, 60_000);
     }
 };

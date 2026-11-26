@@ -54,6 +54,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .brand-name { color: #f1f3eb; font: 800 21px/1 Manrope, sans-serif; letter-spacing: -1.2px; }
 .brand-period, .title-period { color: var(--accent); }
 .sidebar-label { padding: 0 11px; color: #626866; font: 500 10px/1 "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; }
+.game-selector { display: grid; gap: 7px; margin: 0 0 16px; padding: 0 8px; color: #626866; font: 500 10px/1 "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; }
+.game-selector select { width: 100%; height: 34px; padding: 0 9px; border: 1px solid #303534; border-radius: 5px; background: #17191a; color: #d9ddd7; font: 600 11px "DM Sans", "Microsoft YaHei", sans-serif; letter-spacing: 0; cursor: pointer; }
+.game-selector select:focus-visible { outline: 1px solid #778d4e; outline-offset: 1px; }
 .side-nav { display: grid; gap: 4px; margin: 12px 0 31px; }
 .side-link { display: flex; min-height: 40px; align-items: center; gap: 12px; padding: 0 11px; border: 1px solid transparent; border-radius: 6px; color: #a0a5a2; font-size: 12px; transition: background .18s, color .18s; }
 .side-link svg { width: 16px; height: 16px; color: #777e7a; }
@@ -79,6 +82,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .community-dot.zed, .community-pill.zed { background: #29253a; color: #b7a5ed; }
 .community-dot.gfl, .community-pill.gfl { background: #263126; color: #a6d69d; }
 .community-dot.pse, .community-pill.pse { background: #213337; color: #83c9c5; }
+.community-dot.unloze, .community-pill.unloze { background: #2b2638; color: #c1a6ed; }
+.community-dot.nide, .community-pill.nide { background: #263238; color: #8fc9d5; }
 .community-total { margin-left: auto; color: #6f7672; font: 10px "DM Mono", monospace; }
 .sidebar-bottom { margin-top: auto; }
 .sidebar-status { display: flex; align-items: center; gap: 8px; padding: 11px 9px 14px; border-bottom: 1px solid var(--line-soft); color: #858c88; font-size: 10px; }
@@ -274,6 +279,9 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .brand { margin: 0 0 43px; }
     .brand-name, .sidebar-label, .side-link:not(.active), .side-link.active { font-size: 0; }
     .sidebar-label, .community-nav, .sidebar-status, .profile-copy, .profile-more { display: none; }
+    .game-selector { width: 52px; margin-bottom: 16px; padding: 0; }
+    .game-selector > span { display: none; }
+    .game-selector select { height: 34px; padding: 0 3px; text-align: center; }
     .side-nav { width: 100%; margin-top: 0; }
     .side-link { justify-content: center; padding: 0; }
     .side-link.active { font-size: 0; }
@@ -286,6 +294,8 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     html, body { min-width: 0; width: 100%; overflow-x: hidden; }
     .sidebar { inset: auto 0 0; z-index: 15; width: 100%; height: calc(64px + env(safe-area-inset-bottom)); flex-direction: row; align-items: center; gap: 6px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); border-right: 0; }
     .brand, .sidebar-label, .sidebar-status, .profile-copy, .profile-more { display: none; }
+    .game-selector { display: block; width: 48px; flex: 0 0 48px; margin: 0; padding: 0; }
+    .game-selector select { height: 48px; padding: 0 3px; text-align: center; }
     .side-nav { display: flex; width: auto; min-width: 0; flex: 1; justify-content: space-around; gap: 2px; margin: 0; }
     .side-link, .side-link:not(.active), .side-link.active { display: flex; min-width: 0; min-height: 50px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; font-size: 9px; line-height: 1.1; text-align: center; white-space: normal; }
     .side-link svg { width: 18px; height: 18px; flex: 0 0 auto; }

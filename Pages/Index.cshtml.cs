@@ -16,12 +16,17 @@ public class IndexModel : PageModel
 {
     private const string CurrentStatusUrl = "https://list.darkrp.cn:9000/ServerList/CurrentStatus";
     private const string FysGameMonitoringUrl = "https://api.gamemonitoring.net/servers?name=966082038&game=730&limit=30&offset=0";
+    private const string UnlozeGameMonitoringUrl = "https://api.gamemonitoring.net/servers?name=unloze&game=240&limit=30&offset=0";
+    private const string NideGameMonitoringUrl = "https://api.gamemonitoring.net/servers?name=nide&game=240&limit=30&offset=0";
     private const string ZedServersUrl = "https://s.zombieden.cn/api/open/servers";
     private const string UbWebSocketUrl = "wss://ws.moeub.cn/ws?files=0&appid=730";
     private const string FysGroupId = "966082038";
+    private const string UnlozeServerIp = "51.195.188.106";
+    private const string NideServerIp = "46.105.73.18";
     private const int UbZombieEscapeServerCount = 6;
     private static readonly TimeSpan SourceServerQueryTimeout = TimeSpan.FromSeconds(2);
     private static readonly SemaphoreSlim FysRefreshLock = new(1, 1);
+    private static readonly SemaphoreSlim CssRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim GflRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim PseRefreshLock = new(1, 1);
     private static readonly SemaphoreSlim UbRefreshLock = new(1, 1);
@@ -140,6 +145,52 @@ public class IndexModel : PageModel
         finally
         {
             FysRefreshLock.Release();
+        }
+    }
+
+    public async Task<IActionResult> OnGetCssZombieEscapeServersAsync(
+        CancellationToken cancellationToken,
+        bool forceRefresh = false)
+    {
+        Response.Headers.CacheControl = "no-store";
+
+        await CssRefreshLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (forceRefresh)
+            {
+                _cache.Remove("css-zombie-escape-status");
+            }
+
+            var servers = await _cache.GetOrCreateAsync("css-zombie-escape-status", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(5);
+                var results = await Task.WhenAll(
+                    QueryGameMonitoringServerStatusesAsync(
+                        UnlozeGameMonitoringUrl,
+                        240,
+                        "UNLOZE",
+                        server => server.Ip == UnlozeServerIp && server.Port == 27015,
+                        cancellationToken),
+                    QueryGameMonitoringServerStatusesAsync(
+                        NideGameMonitoringUrl,
+                        240,
+                        "NIDE",
+                        server => server.Ip == NideServerIp && server.Port == 27015,
+                        cancellationToken));
+
+                return results
+                    .SelectMany(result => result)
+                    .OrderByDescending(server => server.IsOnline)
+                    .ThenByDescending(server => server.Players)
+                    .ToArray();
+            });
+
+            return new JsonResult(new { updatedAt = DateTimeOffset.UtcNow, servers });
+        }
+        finally
+        {
+            CssRefreshLock.Release();
         }
     }
 
@@ -579,22 +630,37 @@ public class IndexModel : PageModel
 
     private async Task<CommunityServerStatus[]> QueryFysServerStatusesAsync(CancellationToken cancellationToken)
     {
+        return await QueryGameMonitoringServerStatusesAsync(
+            FysGameMonitoringUrl,
+            730,
+            "FYS",
+            server => server.Name?.Contains(FysGroupId, StringComparison.Ordinal) == true,
+            cancellationToken);
+    }
+
+    private async Task<CommunityServerStatus[]> QueryGameMonitoringServerStatusesAsync(
+        string url,
+        int gameId,
+        string community,
+        Func<GameMonitoringServerRecord, bool> isTargetServer,
+        CancellationToken cancellationToken)
+    {
         var client = _httpClientFactory.CreateClient();
         var result = await client.GetFromJsonAsync<GameMonitoringServerSearchResponse>(
-            FysGameMonitoringUrl,
+            url,
             cancellationToken);
         if (result?.Response?.Items is null)
         {
-            throw new JsonException("The FYS GameMonitoring API response did not contain a server list.");
+            throw new JsonException($"The {community} GameMonitoring API response did not contain a server list.");
         }
 
         var statuses = new List<CommunityServerStatus>();
         foreach (var server in result.Response.Items)
         {
-            if (server.Game != 730 ||
+            if (server.Game != gameId ||
                 server.Id <= 0 ||
                 string.IsNullOrWhiteSpace(server.Name) ||
-                !server.Name.Contains(FysGroupId, StringComparison.Ordinal) ||
+                !isTargetServer(server) ||
                 !IPAddress.TryParse(server.Ip, out var ip) ||
                 server.Port is <= 0 or > 65535)
             {
@@ -606,7 +672,7 @@ public class IndexModel : PageModel
             var players = Math.Clamp(server.NumPlayers - Math.Max(0, server.Bots), 0, maxPlayers);
             statuses.Add(new CommunityServerStatus
             {
-                Community = "FYS",
+                Community = community,
                 Id = server.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 Name = server.Name,
                 Ip = ip.ToString(),
