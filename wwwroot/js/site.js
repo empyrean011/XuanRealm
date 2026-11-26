@@ -17,7 +17,6 @@ window.serverDashboard = {
             "游戏": "Game",
             "选择游戏": "Choose game",
             "全部社区": "All Communities",
-            "全部服务器": "All Servers",
             "加载中": "Loading",
             "监控服务正常": "Monitoring Service Working",
             "点击登录": "Sign in",
@@ -722,10 +721,8 @@ window.serverDashboard = {
         const setCommunity = (community) => {
             currentCommunity = community;
             communityByGame[currentGame] = community;
-            const communityName = community === "all"
-                ? translate(currentGame === "css" ? "全部服务器" : "全部社区")
-                : community;
-            allCommunitiesLabel.textContent = translate(currentGame === "css" ? "全部服务器" : "全部社区");
+            const communityName = community === "all" ? translate("全部社区") : community;
+            allCommunitiesLabel.textContent = translate("全部社区");
             currentCommunityName.textContent = communityName;
             currentCommunityDot.className = `community-dot ${community === "all" ? "dot-all" : community.toLocaleLowerCase()}`;
             currentCommunityDot.textContent = community === "all" ? "✳" : community.charAt(0);
