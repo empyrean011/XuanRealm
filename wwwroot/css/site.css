@@ -134,6 +134,26 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .view-favorite-servers { min-height: 30px; padding: 0 9px; border: 1px solid #424e34; border-radius: 5px; background: #242b1e; color: #d0e7a2; font-size: 10px; font-weight: 600; cursor: pointer; }
 .view-favorite-servers:hover { border-color: #89a94e; background: #303c22; }
 .server-list-dialog { width: min(620px, calc(100vw - 32px)); }
+.server-detail-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+.server-detail-dialog .login-dialog-content { padding: 25px; }
+.server-detail-dialog .login-dialog-top { margin-bottom: 18px; }
+.server-detail-dialog .server-card { cursor: default; }
+.server-detail-dialog .server-card:hover { transform: none; border-color: #2b302f; box-shadow: none; }
+.server-detail-dialog .card-cover { height: 220px; }
+.server-detail-dialog .card-content { padding: 21px; }
+.server-detail-dialog .card-content h3 { margin: 14px 0 11px; font-size: 19px; }
+.server-detail-dialog .community-pill { min-width: 38px; height: 24px; font-size: 11px; }
+.server-detail-dialog .server-online, .server-detail-dialog .server-offline { font-size: 12px; }
+.server-detail-dialog .server-meta { font-size: 14px; }
+.server-detail-dialog .server-meta svg { width: 16px; height: 16px; }
+.server-detail-dialog .server-meta > span + span { font-size: 12px; }
+.server-detail-dialog .server-card-bottom { gap: 12px; margin-top: 18px; padding-top: 14px; }
+.server-detail-dialog .player-count { gap: 7px; font-size: 13px; }
+.server-detail-dialog .player-count > svg { width: 17px; height: 17px; }
+.server-detail-dialog .player-count strong, .server-detail-dialog .player-count > span { font-size: 14px; }
+.server-detail-dialog .copy-ip, .server-detail-dialog .connect-button { height: 38px; }
+.server-detail-dialog .copy-ip { width: 38px; }
+.server-detail-dialog .connect-button { width: 88px; flex-basis: 88px; font-size: 12px; }
 .favorite-server-list { display: grid; max-height: min(480px, calc(100vh - 230px)); gap: 8px; overflow-y: auto; }
 .favorite-server-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid #303733; border-radius: 7px; background: #1c201e; }
 .favorite-server-info { min-width: 0; }
@@ -167,6 +187,7 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
 .server-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 .server-card { min-width: 0; overflow: hidden; border: 1px solid #2b302f; border-radius: 7px; background: #17191a; transition: border-color .2s, transform .2s, box-shadow .2s; }
 .server-card:hover { transform: translateY(-2px); border-color: #414940; box-shadow: 0 10px 24px rgba(0, 0, 0, .16); }
+#serverGrid .server-card { cursor: pointer; }
 .server-card[hidden] { display: none; }
 .card-cover { position: relative; display: flex; height: 97px; align-items: flex-end; overflow: hidden; padding: 12px 13px; background-color: #444; background-image: linear-gradient(0deg, rgba(11, 14, 14, .75), rgba(12, 14, 14, .05) 75%), linear-gradient(135deg, #424a3c, #252b2a); background-size: cover; background-position: center; isolation: isolate; }
 .favorites-grid .favorite-map-card .card-cover { height: 150px; }
@@ -322,6 +343,10 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .page-description { max-width: 100%; font-size: 11px; line-height: 1.5; }
     .login-dialog { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
     .login-dialog-content { padding: 21px 19px 22px; }
+    .server-detail-dialog .login-dialog-content { padding: 21px 19px 22px; }
+    .server-detail-dialog .card-cover { height: 180px; }
+    .server-detail-dialog .card-content { padding: 16px; }
+    .server-detail-dialog .card-content h3 { font-size: 17px; }
     .section-heading { display: block; }
     .section-title-row { min-width: 0; }
     .server-tools { margin-top: 12px; }

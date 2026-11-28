@@ -105,6 +105,7 @@ window.serverDashboard = {
             "切换到英文": "Switch to English",
             "切换到中文": "Switch to Chinese",
             "关闭服务器列表": "Close server list",
+            "关闭服务器详情": "Close server details",
             "正在游玩的服务器": "Servers currently playing",
             "查看服务器": "View servers",
             "台服务器正在游玩": "servers currently playing",
@@ -179,6 +180,8 @@ window.serverDashboard = {
         const favoritesGrid = document.getElementById("favoritesGrid");
         const favoritesEmpty = document.getElementById("favoritesEmpty");
         const favoriteServersDialog = document.getElementById("favoriteServersDialog");
+        const serverDetailDialog = document.getElementById("serverDetailDialog");
+        const serverDetailCard = document.getElementById("serverDetailCard");
         const favoriteServersTitle = document.getElementById("favoriteServersTitle");
         const favoriteServersDescription = document.getElementById("favoriteServersDescription");
         const favoriteServerList = document.getElementById("favoriteServerList");
@@ -240,6 +243,40 @@ window.serverDashboard = {
             toast.classList.add("visible");
             window.clearTimeout(toastTimer);
             toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2300);
+        };
+
+        const openServerDetail = (card) => {
+            const detailCard = card.cloneNode(true);
+            serverDetailCard.replaceChildren(detailCard);
+            serverDetailDialog.showModal();
+        };
+
+        const copyServerAddress = async (button) => {
+            const ip = button.dataset.ip;
+            const command = `connect ${ip}`;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(command);
+                } else {
+                    const temporaryInput = document.createElement("textarea");
+                    temporaryInput.value = command;
+                    temporaryInput.setAttribute("readonly", "");
+                    temporaryInput.style.position = "fixed";
+                    temporaryInput.style.opacity = "0";
+                    document.body.appendChild(temporaryInput);
+                    temporaryInput.select();
+                    const copied = document.execCommand("copy");
+                    temporaryInput.remove();
+                    if (!copied) throw new Error("Clipboard copy command was rejected.");
+                }
+
+                button.classList.add("copied");
+                showToast(translate("已复制服务器指令：{command}", { command }));
+                window.setTimeout(() => button.classList.remove("copied"), 1000);
+            } catch (error) {
+                showToast("复制失败，请手动复制服务器地址。");
+                console.error("Unable to copy server address.", error);
+            }
         };
 
         const setAvatar = (initialElement, imageElement, name, imageUrl) => {
@@ -1032,34 +1069,18 @@ window.serverDashboard = {
         });
 
         grid.addEventListener("click", async (event) => {
-            const button = event.target.closest(".copy-ip");
-            if (!button) return;
+            const target = event.target;
+            if (!(target instanceof Element)) return;
 
-            const ip = button.dataset.ip;
-            const command = `connect ${ip}`;
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(command);
-                } else {
-                    const temporaryInput = document.createElement("textarea");
-                    temporaryInput.value = command;
-                    temporaryInput.setAttribute("readonly", "");
-                    temporaryInput.style.position = "fixed";
-                    temporaryInput.style.opacity = "0";
-                    document.body.appendChild(temporaryInput);
-                    temporaryInput.select();
-                    const copied = document.execCommand("copy");
-                    temporaryInput.remove();
-                    if (!copied) throw new Error("Clipboard copy command was rejected.");
-                }
-
-                button.classList.add("copied");
-                showToast(translate("已复制服务器指令：{command}", { command }));
-                window.setTimeout(() => button.classList.remove("copied"), 1000);
-            } catch (error) {
-                showToast("复制失败，请手动复制服务器地址。");
-                console.error("Unable to copy server address.", error);
+            const copyButton = target.closest(".copy-ip");
+            if (copyButton) {
+                await copyServerAddress(copyButton);
+                return;
             }
+
+            const card = target.closest(".server-card");
+            if (!card || target.closest("button, a")) return;
+            openServerDetail(card);
         });
 
         document.addEventListener("click", async (event) => {
@@ -1116,6 +1137,18 @@ window.serverDashboard = {
         });
 
         document.getElementById("closeLoginDialog").addEventListener("click", () => loginDialog.close());
+        document.getElementById("closeServerDetailDialog").addEventListener("click", () => serverDetailDialog.close());
+        serverDetailDialog.addEventListener("click", async (event) => {
+            if (event.target === serverDetailDialog) {
+                serverDetailDialog.close();
+                return;
+            }
+
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            const copyButton = target.closest(".copy-ip");
+            if (copyButton) await copyServerAddress(copyButton);
+        });
         document.getElementById("closeFavoriteServersDialog").addEventListener("click", () => favoriteServersDialog.close());
         favoriteServersDialog.addEventListener("click", (event) => {
             if (event.target === favoriteServersDialog) favoriteServersDialog.close();
