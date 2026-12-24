@@ -121,10 +121,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .page-content { max-width: 1512px; margin: 0 auto; padding: 39px 46px 24px; }
 .page-view[hidden] { display: none; }
 .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 26px; }
-.desktop-download-button { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 9px; padding: 0 15px; border: 1px solid #a9d647; border-radius: 6px; background: var(--accent); color: #141811; font: 700 12px Manrope, "DM Sans", "Microsoft YaHei", sans-serif; box-shadow: 0 8px 24px rgba(201, 243, 106, .08); transition: background .18s, border-color .18s, transform .18s; }
+.desktop-download-button { display: inline-flex; height: 27px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid #a9d647; border-radius: 4px; background: var(--accent); color: #141811; font: 700 10px Manrope, "DM Sans", "Microsoft YaHei", sans-serif; box-shadow: 0 8px 24px rgba(201, 243, 106, .08); white-space: nowrap; transition: background .18s, border-color .18s, transform .18s; }
 .desktop-download-button:hover { background: #d5fa82; border-color: #d5fa82; transform: translateY(-1px); }
 .desktop-download-button:focus-visible { outline: 2px solid #eef9cb; outline-offset: 3px; }
-.desktop-download-button svg { width: 17px; height: 17px; flex: 0 0 auto; stroke-width: 2; }
+.desktop-download-button svg { width: 15px; height: 15px; flex: 0 0 auto; stroke-width: 2; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #828b80; font: 9px "DM Mono", monospace; letter-spacing: 1.15px; }
 .eyebrow-line { width: 16px; height: 1px; background: var(--accent); }
 h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", sans-serif; letter-spacing: -.8px; }
@@ -341,8 +341,11 @@ h1 { margin: 0; color: #f2f3ee; font: 700 29px/1.2 Manrope, "Microsoft YaHei", s
     .notification-button, .help-button { display: none; }
     .language-toggle { width: 42px; min-width: 42px; height: 40px; }
     .page-content { width: 100%; padding: 24px 14px calc(88px + env(safe-area-inset-bottom)); }
-    .welcome-row { align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    .desktop-download-button { width: 100%; min-height: 44px; }
+    .welcome-row { align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+    .topbar-actions { gap: 5px; }
+    .topbar-actions .desktop-download-button { width: 32px; height: 40px; padding: 0; }
+    .topbar-actions .desktop-download-button span { display: none; }
+    .topbar-actions .demo-badge { display: none; }
     .eyebrow { font-size: 8px; letter-spacing: .7px; }
     h1 { font-size: 25px; }
     .page-description { max-width: 100%; font-size: 11px; line-height: 1.5; }
