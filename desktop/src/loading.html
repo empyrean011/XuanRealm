@@ -48,6 +48,12 @@
         } else if (status.kind === "waking") {
           statusElement.textContent = "服务器正在唤醒，请稍候。";
           detailElement.textContent = "We are connecting to XuanRealm servers.";
+        } else if (status.kind === "timeout") {
+          statusElement.textContent = "连接超时，正在重试。";
+          detailElement.textContent = "The server is still starting. We will retry automatically.";
+        } else if (status.kind === "connected") {
+          statusElement.textContent = "服务器已连接。";
+          detailElement.textContent = "Opening XuanRealm.";
         } else if (status.kind === "not-found") {
           statusElement.textContent = "服务器健康检查地址不存在。";
           detailElement.textContent = "The health check endpoint could not be found (HTTP 404).";

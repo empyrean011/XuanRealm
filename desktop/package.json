@@ -1,13 +1,14 @@
 {
   "name": "xuanrealm-desktop",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "XuanRealm Windows desktop client",
   "main": "main.js",
   "author": "XuanRealm",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-builder --win"
+    "build": "electron-builder --win nsis",
+    "package:win": "electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^38.2.2",
@@ -24,18 +25,28 @@
       "preload.js",
       "src/**",
       "assets/**",
-      "package.json"
+      "package.json",
+      "!**/*.map",
+      "!README.md"
     ],
     "win": {
       "target": [
         "nsis"
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "XuanRealm-${version}-Setup.${ext}"
+      "artifactName": "XuanRealm-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "玄域 XuanRealm",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "uninstallDisplayName": "玄域 XuanRealm"
     }
   }
 }

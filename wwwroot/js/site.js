@@ -5,6 +5,7 @@ window.serverDashboard = {
 
         const englishTranslations = {
             "服务器总览": "Server Overview",
+            "下载玄域": "Download XuanRealm",
             "首页": "XuanRealm Home",
             "XuanRealm 首页": "XuanRealm Home",
             "主导航": "Main navigation",

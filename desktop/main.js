@@ -1,6 +1,6 @@
 const path = require("path");
 const { fileURLToPath } = require("url");
-const { app, BrowserWindow, ipcMain, net, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, net, session, shell } = require("electron");
 
 const WEBSITE_URL = "https://xuanrealm.onrender.com";
 const HEALTH_URL = `${WEBSITE_URL}/healthz`;
@@ -9,13 +9,13 @@ const STEAM_HOST = "steamcommunity.com";
 const SESSION_PARTITION = "persist:xuanrealm";
 const ERROR_PAGE = path.join(__dirname, "src", "error.html");
 const LOADING_PAGE = path.join(__dirname, "src", "loading.html");
-const HEALTH_TIMEOUT_MS = 3000;
+const HEALTH_TIMEOUT_MS = 60000;
 const HEALTH_RETRY_MS = 5000;
 
 let mainWindow = null;
 let healthRetryTimer = null;
 let healthCheckRunning = false;
-let healthCheckAbortController = null;
+let healthCheckRequest = null;
 let endpointMissing = false;
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -143,28 +143,29 @@ async function checkHealth() {
   if (healthCheckRunning) return;
 
   healthCheckRunning = true;
-  healthCheckAbortController = new AbortController();
-  const timeout = setTimeout(() => healthCheckAbortController?.abort(), HEALTH_TIMEOUT_MS);
-
   sendConnectionStatus("checking");
+  console.log(`[Health] Starting health check: ${HEALTH_URL}`);
+  const startedAt = Date.now();
+  console.log(`[Health] Request sent: ${new Date(startedAt).toISOString()}`);
 
   try {
-    const response = await net.fetch(HEALTH_URL, {
-      method: "GET",
-      redirect: "follow",
-      signal: healthCheckAbortController.signal
-    });
+    const status = await requestHealth();
+    const elapsedMs = Date.now() - startedAt;
+    console.log(`[Health] Request completed: ${new Date().toISOString()}`);
+    console.log(`[Health] HTTP Status: ${status}; elapsed: ${elapsedMs}ms`);
 
-    if (response.status === 200) {
+    if (status === 200) {
       clearHealthRetryTimer();
       endpointMissing = false;
+      sendConnectionStatus("connected");
+      console.log(`[Health] Website opened successfully: ${WEBSITE_URL}`);
       if (mainWindow && !mainWindow.isDestroyed()) {
         loadWebsite(mainWindow);
       }
       return;
     }
 
-    if (response.status === 404) {
+    if (status === 404) {
       clearHealthRetryTimer();
       endpointMissing = true;
       sendConnectionStatus("not-found");
@@ -173,13 +174,102 @@ async function checkHealth() {
 
     sendConnectionStatus("waking");
     scheduleHealthRetry();
-  } catch {
-    sendConnectionStatus(endpointMissing ? "not-found" : "waking");
+  } catch (error) {
+    const elapsedMs = Date.now() - startedAt;
+    console.log(`[Health] Request completed: ${new Date().toISOString()}; elapsed: ${elapsedMs}ms`);
+    logHealthError(error);
+    if (error?.code === "HEALTH_TIMEOUT") {
+      sendConnectionStatus("timeout");
+    } else {
+      sendConnectionStatus(endpointMissing ? "not-found" : "waking");
+    }
     if (!endpointMissing) scheduleHealthRetry();
   } finally {
-    clearTimeout(timeout);
-    healthCheckAbortController = null;
     healthCheckRunning = false;
+  }
+}
+
+function requestHealth() {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let timedOut = false;
+    let request;
+
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      console.log(`[Health] timeout: ${HEALTH_TIMEOUT_MS}ms`);
+      if (!settled) {
+        settled = true;
+        request?.abort();
+        if (healthCheckRequest === request) healthCheckRequest = null;
+        const error = new Error(`Health check timed out after ${HEALTH_TIMEOUT_MS}ms`);
+        error.code = "HEALTH_TIMEOUT";
+        reject(error);
+      }
+    }, HEALTH_TIMEOUT_MS);
+
+    try {
+      request = net.request({
+        method: "GET",
+        url: HEALTH_URL,
+        redirect: "follow",
+        session: session.fromPartition(SESSION_PARTITION)
+      });
+      healthCheckRequest = request;
+    } catch (error) {
+      clearTimeout(timeout);
+      reject(error);
+      return;
+    }
+
+    request.on("response", (response) => {
+      if (settled) {
+        response.resume();
+        return;
+      }
+      settled = true;
+      clearTimeout(timeout);
+      if (healthCheckRequest === request) healthCheckRequest = null;
+      response.resume();
+      resolve(response.statusCode);
+    });
+
+    request.on("abort", () => {
+      if (!timedOut && !settled) {
+        settled = true;
+        clearTimeout(timeout);
+        if (healthCheckRequest === request) healthCheckRequest = null;
+        const error = new Error("Health check request was aborted");
+        error.code = "HEALTH_ABORTED";
+        reject(error);
+      }
+    });
+
+    request.on("error", (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (healthCheckRequest === request) healthCheckRequest = null;
+      reject(error);
+    });
+
+    request.end();
+  });
+}
+
+function logHealthError(error) {
+  const code = error?.code || error?.errno || "UNKNOWN";
+  const message = error?.message || String(error);
+  const combined = `${code} ${message}`.toUpperCase();
+
+  if (/NAME_NOT_RESOLVED|DNS|ENOTFOUND|EAI_AGAIN/.test(combined)) {
+    console.error(`[Health] DNS error: ${code} ${message}`);
+  } else if (/CERT|TLS|SSL|ERR_SSL/.test(combined)) {
+    console.error(`[Health] TLS / certificate error: ${code} ${message}`);
+  } else if (/HEALTH_TIMEOUT/.test(combined)) {
+    console.error(`[Health] Request timeout: ${code} ${message}`);
+  } else {
+    console.error(`[Health] Network connection error: ${code} ${message}`);
   }
 }
 
@@ -302,7 +392,7 @@ function createMainWindow() {
 
   mainWindow.on("closed", () => {
     clearHealthRetryTimer();
-    healthCheckAbortController?.abort();
+    healthCheckRequest?.abort();
     mainWindow = null;
   });
 }
