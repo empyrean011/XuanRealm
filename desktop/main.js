@@ -1,0 +1,319 @@
+const path = require("path");
+const { fileURLToPath } = require("url");
+const { app, BrowserWindow, ipcMain, net, shell } = require("electron");
+
+const WEBSITE_URL = "https://xuanrealm.onrender.com";
+const HEALTH_URL = `${WEBSITE_URL}/healthz`;
+const WEBSITE_HOST = "xuanrealm.onrender.com";
+const STEAM_HOST = "steamcommunity.com";
+const SESSION_PARTITION = "persist:xuanrealm";
+const ERROR_PAGE = path.join(__dirname, "src", "error.html");
+const LOADING_PAGE = path.join(__dirname, "src", "loading.html");
+const HEALTH_TIMEOUT_MS = 3000;
+const HEALTH_RETRY_MS = 5000;
+
+let mainWindow = null;
+let healthRetryTimer = null;
+let healthCheckRunning = false;
+let healthCheckAbortController = null;
+let endpointMissing = false;
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+
+  app.whenReady().then(createMainWindow);
+
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+  });
+
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+}
+
+function commonWebPreferences(overrides = {}) {
+  return {
+    preload: path.join(__dirname, "preload.js"),
+    nodeIntegration: false,
+    contextIsolation: true,
+    sandbox: true,
+    ...overrides
+  };
+}
+
+function isXuanRealmUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === "https:" && url.hostname.toLowerCase() === WEBSITE_HOST;
+  } catch {
+    return false;
+  }
+}
+
+function isSteamOpenIdUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === "https:" &&
+      (url.hostname.toLowerCase() === STEAM_HOST ||
+        url.hostname.toLowerCase() === `www.${STEAM_HOST}`);
+  } catch {
+    return false;
+  }
+}
+
+function isSteamConnectUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === "steam:" &&
+      url.hostname.toLowerCase() === "connect" &&
+      /^\/?[^/]+:\d+$/.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedRemoteUrl(rawUrl) {
+  return isXuanRealmUrl(rawUrl) || isSteamOpenIdUrl(rawUrl);
+}
+
+function isLocalDesktopUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "file:") return false;
+    const localPath = path.normalize(fileURLToPath(url)).toLowerCase();
+    return [LOADING_PAGE, ERROR_PAGE].some((page) => path.normalize(page).toLowerCase() === localPath);
+  } catch {
+    return false;
+  }
+}
+
+function openExternalSafely(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol === "http:" || url.protocol === "https:" || url.protocol === "mailto:") {
+      shell.openExternal(url.toString());
+    }
+  } catch {
+    // Ignore malformed URLs.
+  }
+}
+
+function showErrorPage(win) {
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.loadFile(ERROR_PAGE).catch(() => {});
+  }
+}
+
+function loadWebsite(win) {
+  win.loadURL(WEBSITE_URL).catch(() => showErrorPage(win));
+}
+
+function clearHealthRetryTimer() {
+  if (healthRetryTimer) {
+    clearTimeout(healthRetryTimer);
+    healthRetryTimer = null;
+  }
+}
+
+function sendConnectionStatus(kind) {
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+    mainWindow.webContents.send("desktop:connection-status", { kind });
+  }
+}
+
+function scheduleHealthRetry() {
+  clearHealthRetryTimer();
+  if (endpointMissing) return;
+  healthRetryTimer = setTimeout(() => {
+    healthRetryTimer = null;
+    checkHealth();
+  }, HEALTH_RETRY_MS);
+}
+
+async function checkHealth() {
+  if (healthCheckRunning) return;
+
+  healthCheckRunning = true;
+  healthCheckAbortController = new AbortController();
+  const timeout = setTimeout(() => healthCheckAbortController?.abort(), HEALTH_TIMEOUT_MS);
+
+  sendConnectionStatus("checking");
+
+  try {
+    const response = await net.fetch(HEALTH_URL, {
+      method: "GET",
+      redirect: "follow",
+      signal: healthCheckAbortController.signal
+    });
+
+    if (response.status === 200) {
+      clearHealthRetryTimer();
+      endpointMissing = false;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        loadWebsite(mainWindow);
+      }
+      return;
+    }
+
+    if (response.status === 404) {
+      clearHealthRetryTimer();
+      endpointMissing = true;
+      sendConnectionStatus("not-found");
+      return;
+    }
+
+    sendConnectionStatus("waking");
+    scheduleHealthRetry();
+  } catch {
+    sendConnectionStatus(endpointMissing ? "not-found" : "waking");
+    if (!endpointMissing) scheduleHealthRetry();
+  } finally {
+    clearTimeout(timeout);
+    healthCheckAbortController = null;
+    healthCheckRunning = false;
+  }
+}
+
+function startColdStart(win) {
+  clearHealthRetryTimer();
+  endpointMissing = false;
+  win.loadFile(LOADING_PAGE).then(() => {
+    checkHealth();
+  }).catch(() => showErrorPage(win));
+}
+
+function configureMainWindowNavigation(win) {
+  win.webContents.on("will-navigate", (event, url) => {
+    if (isLocalDesktopUrl(url)) return;
+
+    if (url.startsWith("file:")) {
+      event.preventDefault();
+      return;
+    }
+
+    if (isSteamConnectUrl(url)) {
+      event.preventDefault();
+      shell.openExternal(url);
+      return;
+    }
+
+    if (!isXuanRealmUrl(url) && url !== WEBSITE_URL) {
+      event.preventDefault();
+      openExternalSafely(url);
+    }
+  });
+
+  win.webContents.on("did-fail-load", (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3) return;
+    if (validatedURL && isAllowedRemoteUrl(validatedURL)) showErrorPage(win);
+  });
+
+  win.webContents.on("render-process-gone", (_event, details) => {
+    if (details.reason !== "clean-exit") showErrorPage(win);
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSteamConnectUrl(url)) {
+      shell.openExternal(url);
+      return { action: "deny" };
+    }
+
+    const steamFlow =
+      isSteamOpenIdUrl(url) ||
+      (isXuanRealmUrl(url) &&
+        (url.includes("/auth/steam") || url.includes("/auth/steam/callback") || url.includes("/auth/complete")));
+
+    if (!steamFlow) {
+      openExternalSafely(url);
+      return { action: "deny" };
+    }
+
+    return {
+      action: "allow",
+      overrideBrowserWindowOptions: {
+        width: 520,
+        height: 720,
+        title: "Steam Login",
+        icon: path.join(__dirname, "assets", "icon.ico"),
+        webPreferences: commonWebPreferences({
+          partition: SESSION_PARTITION,
+          preload: undefined
+        })
+      }
+    };
+  });
+
+  win.webContents.on("did-create-window", (popupWindow) => {
+    configurePopupWindow(popupWindow);
+  });
+}
+
+function configurePopupWindow(popupWindow) {
+  popupWindow.webContents.on("will-navigate", (event, url) => {
+    if (isXuanRealmUrl(url) || isSteamOpenIdUrl(url)) return;
+
+    event.preventDefault();
+    openExternalSafely(url);
+  });
+
+  popupWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isXuanRealmUrl(url) || isSteamOpenIdUrl(url)) {
+      return { action: "allow" };
+    }
+
+    openExternalSafely(url);
+    return { action: "deny" };
+  });
+}
+
+function createMainWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.show();
+    mainWindow.focus();
+    return;
+  }
+
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1000,
+    minHeight: 650,
+    title: "玄域 XuanRealm",
+    icon: path.join(__dirname, "assets", "icon.ico"),
+    backgroundColor: "#10111B",
+    autoHideMenuBar: true,
+    webPreferences: commonWebPreferences({
+      partition: SESSION_PARTITION
+    })
+  });
+
+  mainWindow.removeMenu();
+  configureMainWindowNavigation(mainWindow);
+  startColdStart(mainWindow);
+
+  mainWindow.on("closed", () => {
+    clearHealthRetryTimer();
+    healthCheckAbortController?.abort();
+    mainWindow = null;
+  });
+}
+
+ipcMain.handle("desktop:reload", () => {
+  if (mainWindow && !mainWindow.isDestroyed()) startColdStart(mainWindow);
+});
+
+ipcMain.handle("desktop:retry-health", () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  endpointMissing = false;
+  clearHealthRetryTimer();
+  checkHealth();
+});

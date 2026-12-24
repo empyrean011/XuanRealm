@@ -1,0 +1,41 @@
+{
+  "name": "xuanrealm-desktop",
+  "version": "0.1.0",
+  "description": "XuanRealm Windows desktop client",
+  "main": "main.js",
+  "author": "XuanRealm",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^38.2.2",
+    "electron-builder": "^26.1.0"
+  },
+  "build": {
+    "appId": "com.xuanrealm.desktop",
+    "productName": "XuanRealm",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "XuanRealm-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

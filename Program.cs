@@ -40,6 +40,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapGet("/healthz", () => Results.Json(new { status = "ok" }))
+   .AllowAnonymous();
 app.MapAuthenticationEndpoints();
 app.MapRazorPages()
    .WithStaticAssets();
