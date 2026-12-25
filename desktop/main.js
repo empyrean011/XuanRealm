@@ -628,5 +628,5 @@ ipcMain.handle("desktop:download-update", () => {
 });
 
 ipcMain.handle("desktop:install-update", () => {
-  autoUpdater.quitAndInstall();
+  autoUpdater.quitAndInstall(true, true);
 });
