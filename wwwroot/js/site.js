@@ -1259,7 +1259,17 @@ window.serverDashboard = {
                 closeBehaviorHint: "选择关闭按钮的处理方式",
                 closeToTray: "隐藏到系统托盘",
                 closeAndExit: "直接退出",
-                close: "关闭"
+                close: "关闭",
+                updateTitle: "软件更新",
+                updateAvailable: "发现新版本",
+                updateAvailableHint: "是否现在下载新版本？",
+                updateDownload: "立即下载",
+                updateLater: "稍后",
+                updateDownloading: "正在下载更新",
+                updateDownloaded: "更新已下载",
+                updateDownloadedHint: "安装时应用会退出并启动安装程序。",
+                updateInstall: "立即安装",
+                updateError: "更新失败"
             },
             en: {
                 settings: "Settings",
@@ -1274,7 +1284,17 @@ window.serverDashboard = {
                 closeBehaviorHint: "Choose how the close button behaves",
                 closeToTray: "Hide to system tray",
                 closeAndExit: "Exit completely",
-                close: "Close"
+                close: "Close",
+                updateTitle: "Software Update",
+                updateAvailable: "Update Available",
+                updateAvailableHint: "Download the new version now?",
+                updateDownload: "Download",
+                updateLater: "Later",
+                updateDownloading: "Downloading Update",
+                updateDownloaded: "Update Downloaded",
+                updateDownloadedHint: "The app will close and launch the installer.",
+                updateInstall: "Install Now",
+                updateError: "Update Failed"
             }
         };
 
@@ -1335,6 +1355,19 @@ window.serverDashboard = {
             .desktop-settings-button:hover { background:#20231f; color:#eef0e9; }
             .desktop-settings-dialog { width:min(460px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
             .desktop-settings-dialog::backdrop { background:rgba(0,0,0,.62); }
+            .desktop-update-dialog { width:min(420px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
+            .desktop-update-dialog::backdrop { background:rgba(0,0,0,.62); }
+            .desktop-update-head { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid #303534; }
+            .desktop-update-head h2 { margin:0; font-size:16px; }
+            .desktop-update-close { border:0; background:transparent; color:#abb1ad; font-size:22px; cursor:pointer; }
+            .desktop-update-body { padding:18px; }
+            .desktop-update-message { margin:0 0 16px; color:#cbd0c8; font-size:13px; line-height:1.5; }
+            .desktop-update-progress { height:8px; overflow:hidden; border-radius:999px; background:#292d29; }
+            .desktop-update-progress-bar { height:100%; width:0; border-radius:999px; background:#c8ed73; transition:width .18s ease; }
+            .desktop-update-percent { margin-top:8px; color:#abb1ad; font-size:12px; text-align:right; }
+            .desktop-update-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+            .desktop-update-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
+            .desktop-update-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
             .desktop-settings-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid #303534; }
             .desktop-settings-head h2 { margin:0; font-size:16px; }
             .desktop-settings-close { border:0; background:transparent; color:#abb1ad; font-size:22px; cursor:pointer; }
@@ -1419,6 +1452,23 @@ window.serverDashboard = {
             document.body.appendChild(dialog);
         }
 
+        if (!document.getElementById("desktopUpdateDialog")) {
+            const dialog = document.createElement("dialog");
+            dialog.id = "desktopUpdateDialog";
+            dialog.className = "desktop-update-dialog";
+            dialog.innerHTML = `
+                <div class="desktop-update-head"><h2 id="desktopUpdateTitle">软件更新</h2><button class="desktop-update-close" type="button" aria-label="关闭">×</button></div>
+                <div class="desktop-update-body">
+                    <p class="desktop-update-message" id="desktopUpdateMessage"></p>
+                    <div id="desktopUpdateProgressWrap" hidden>
+                        <div class="desktop-update-progress"><div class="desktop-update-progress-bar" id="desktopUpdateProgressBar"></div></div>
+                        <div class="desktop-update-percent" id="desktopUpdatePercent">0%</div>
+                    </div>
+                    <div class="desktop-update-actions" id="desktopUpdateActions"></div>
+                </div>`;
+            document.body.appendChild(dialog);
+        }
+
         const settingsDialog = document.getElementById("desktopSettingsDialog");
         document.getElementById("desktopSettingsButton")?.addEventListener("click", () => settingsDialog.showModal());
         settingsDialog.querySelector(".desktop-settings-close")?.addEventListener("click", () => settingsDialog.close());
@@ -1463,6 +1513,83 @@ window.serverDashboard = {
             await desktop.resetBackground();
             applyBackground(null);
         });
+
+        const updateDialog = document.getElementById("desktopUpdateDialog");
+        const updateTitle = document.getElementById("desktopUpdateTitle");
+        const updateMessage = document.getElementById("desktopUpdateMessage");
+        const updateProgressWrap = document.getElementById("desktopUpdateProgressWrap");
+        const updateProgressBar = document.getElementById("desktopUpdateProgressBar");
+        const updatePercent = document.getElementById("desktopUpdatePercent");
+        const updateActions = document.getElementById("desktopUpdateActions");
+        const updateClose = updateDialog?.querySelector(".desktop-update-close");
+
+        const getDesktopStrings = () => {
+            let language = "zh";
+            try {
+                language = localStorage.getItem("xuanrealm.language") === "en" ? "en" : "zh";
+            } catch {}
+            return desktopStrings[language];
+        };
+
+        const showUpdateDialog = (status) => {
+            if (!updateDialog) return;
+            const strings = getDesktopStrings();
+            updateTitle.textContent = strings.updateTitle;
+            updateProgressWrap.hidden = status.status !== "downloading";
+            updateClose.hidden = status.status === "downloading";
+            updateActions.replaceChildren();
+
+            if (status.status === "available") {
+                updateTitle.textContent = `${strings.updateAvailable}${status.version ? ` ${status.version}` : ""}`;
+                updateMessage.textContent = strings.updateAvailableHint;
+                const laterButton = document.createElement("button");
+                laterButton.type = "button";
+                laterButton.textContent = strings.updateLater;
+                laterButton.addEventListener("click", () => updateDialog.close());
+                const downloadButton = document.createElement("button");
+                downloadButton.type = "button";
+                downloadButton.className = "primary";
+                downloadButton.textContent = strings.updateDownload;
+                downloadButton.addEventListener("click", () => desktop.downloadUpdate());
+                updateActions.append(laterButton, downloadButton);
+            } else if (status.status === "downloading") {
+                const percent = Math.max(0, Math.min(100, Number(status.percent) || 0));
+                updateTitle.textContent = strings.updateDownloading;
+                updateMessage.textContent = "";
+                updateProgressBar.style.width = `${percent}%`;
+                updatePercent.textContent = `${Math.round(percent)}%`;
+            } else if (status.status === "downloaded") {
+                updateTitle.textContent = `${strings.updateDownloaded}${status.version ? ` ${status.version}` : ""}`;
+                updateMessage.textContent = strings.updateDownloadedHint;
+                const laterButton = document.createElement("button");
+                laterButton.type = "button";
+                laterButton.textContent = strings.updateLater;
+                laterButton.addEventListener("click", () => updateDialog.close());
+                const installButton = document.createElement("button");
+                installButton.type = "button";
+                installButton.className = "primary";
+                installButton.textContent = strings.updateInstall;
+                installButton.addEventListener("click", () => desktop.installUpdate());
+                updateActions.append(laterButton, installButton);
+            } else if (status.status === "error") {
+                updateTitle.textContent = strings.updateError;
+                updateMessage.textContent = status.message || "";
+                const closeButton = document.createElement("button");
+                closeButton.type = "button";
+                closeButton.textContent = strings.updateLater;
+                closeButton.addEventListener("click", () => updateDialog.close());
+                updateActions.append(closeButton);
+            } else {
+                return;
+            }
+
+            if (!updateDialog.open) updateDialog.showModal();
+        };
+
+        updateClose?.addEventListener("click", () => {
+            if (updateDialog.open && !updateClose.hidden) updateDialog.close();
+        });
+        desktop.onUpdateStatus(showUpdateDialog);
         applyDesktopLanguage();
         document.getElementById("languageToggle")?.addEventListener("click", () => {
             window.setTimeout(applyDesktopLanguage, 0);

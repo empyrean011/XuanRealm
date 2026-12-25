@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("xuanRealmDesktop", Object.freeze({
   reload: () => ipcRenderer.invoke("desktop:reload"),
   retryConnection: () => ipcRenderer.invoke("desktop:retry-health"),
   checkForUpdates: () => ipcRenderer.invoke("desktop:check-for-updates"),
+  downloadUpdate: () => ipcRenderer.invoke("desktop:download-update"),
   installUpdate: () => ipcRenderer.invoke("desktop:install-update"),
   getSettings: () => ipcRenderer.invoke("desktop:get-settings"),
   setStartup: (enabled) => ipcRenderer.invoke("desktop:set-startup", enabled),
