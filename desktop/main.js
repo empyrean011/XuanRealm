@@ -190,14 +190,6 @@ ipcMain.handle("desktop:reset-background", () => {
   return true;
 });
 
-ipcMain.handle("desktop:minimize", () => mainWindow?.minimize());
-ipcMain.handle("desktop:maximize", () => {
-  if (!mainWindow) return;
-  if (mainWindow.isMaximized()) mainWindow.unmaximize();
-  else mainWindow.maximize();
-});
-ipcMain.handle("desktop:close", () => mainWindow?.close());
-
 function isXuanRealmUrl(rawUrl) {
   try {
     const url = new URL(rawUrl);

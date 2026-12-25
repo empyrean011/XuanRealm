@@ -12,6 +12,14 @@ window.serverDashboard = {
         const englishTranslations = {
             "服务器总览": "Server Overview",
             "下载玄域": "Download XuanRealm",
+            "设置": "Settings",
+            "桌面设置": "Desktop Settings",
+            "开机自动启动 XuanRealm": "Start XuanRealm at login",
+            "仅在 Windows 登录后启动": "Starts automatically after you sign in to Windows",
+            "自定义背景照片": "Custom background photo",
+            "支持 JPG、JPEG 或 PNG": "JPG, JPEG or PNG are supported",
+            "选择照片": "Choose photo",
+            "恢复默认": "Reset to default",
             "首页": "XuanRealm Home",
             "XuanRealm 首页": "XuanRealm Home",
             "主导航": "Main navigation",
@@ -1237,6 +1245,52 @@ window.serverDashboard = {
         const desktop = window.xuanRealmDesktop;
         if (!desktop) return;
 
+        const desktopStrings = {
+            zh: {
+                settings: "设置",
+                desktopSettings: "桌面设置",
+                startup: "开机自动启动 XuanRealm",
+                startupHint: "仅在 Windows 登录后启动",
+                background: "自定义背景照片",
+                backgroundHint: "支持 JPG、JPEG 或 PNG",
+                choosePhoto: "选择照片",
+                resetDefault: "恢复默认",
+                close: "关闭"
+            },
+            en: {
+                settings: "Settings",
+                desktopSettings: "Desktop Settings",
+                startup: "Start XuanRealm at login",
+                startupHint: "Starts automatically after you sign in to Windows",
+                background: "Custom background photo",
+                backgroundHint: "JPG, JPEG or PNG are supported",
+                choosePhoto: "Choose photo",
+                resetDefault: "Reset to default",
+                close: "Close"
+            }
+        };
+
+        const applyDesktopLanguage = () => {
+            let language = "zh";
+            try {
+                language = localStorage.getItem("xuanrealm.language") === "en" ? "en" : "zh";
+            } catch {}
+            const strings = desktopStrings[language];
+            const settingsButton = document.getElementById("desktopSettingsButton");
+            if (settingsButton) settingsButton.textContent = strings.settings;
+
+            document.querySelector("[data-desktop-i18n='desktopSettings']")?.replaceChildren(strings.desktopSettings);
+            document.querySelector("[data-desktop-i18n='startup']")?.replaceChildren(strings.startup);
+            document.querySelector("[data-desktop-i18n='startupHint']")?.replaceChildren(strings.startupHint);
+            document.querySelector("[data-desktop-i18n='background']")?.replaceChildren(strings.background);
+            document.querySelector("[data-desktop-i18n='backgroundHint']")?.replaceChildren(strings.backgroundHint);
+            const chooseButton = document.getElementById("desktopChooseBackground");
+            if (chooseButton) chooseButton.textContent = strings.choosePhoto;
+            const resetButton = document.getElementById("desktopResetBackground");
+            if (resetButton) resetButton.textContent = strings.resetDefault;
+            document.querySelector(".desktop-settings-close")?.setAttribute("aria-label", strings.close);
+        };
+
         const style = document.createElement("style");
         style.textContent = `
             html.xuanrealm-desktop, html.xuanrealm-desktop body { height: 100%; }
@@ -1252,10 +1306,6 @@ window.serverDashboard = {
             html.xuanrealm-desktop .topbar button,
             html.xuanrealm-desktop .topbar a,
             html.xuanrealm-desktop .topbar-actions { -webkit-app-region: no-drag; }
-            .desktop-window-controls { display:flex; align-items:center; height:66px; margin-right:-46px; }
-            .desktop-window-control { width:46px; height:66px; border:0; background:transparent; color:#b9bdb7; font-size:14px; cursor:pointer; }
-            .desktop-window-control:hover { background:rgba(255,255,255,.08); }
-            .desktop-window-control.close:hover { background:#d83b42; color:white; }
             .desktop-settings-button { width:100%; height:38px; margin:8px 0 0; border:1px solid #303534; border-radius:6px; background:#17191a; color:#bdc3bd; cursor:pointer; }
             .desktop-settings-button:hover { background:#20231f; color:#eef0e9; }
             .desktop-settings-dialog { width:min(460px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
@@ -1273,21 +1323,6 @@ window.serverDashboard = {
         `;
         document.head.appendChild(style);
 
-        const topbarActions = document.querySelector(".topbar-actions");
-        if (topbarActions && !document.querySelector("#desktopWindowControls")) {
-            const controls = document.createElement("div");
-            controls.className = "desktop-window-controls";
-            controls.id = "desktopWindowControls";
-            controls.innerHTML = '<button class="desktop-window-control" data-window-action="minimize" type="button" aria-label="最小化">─</button><button class="desktop-window-control" data-window-action="maximize" type="button" aria-label="最大化">□</button><button class="desktop-window-control close" data-window-action="close" type="button" aria-label="关闭">×</button>';
-            topbarActions.appendChild(controls);
-            controls.addEventListener("click", (event) => {
-                const action = event.target.closest("[data-window-action]")?.dataset.windowAction;
-                if (action === "minimize") desktop.minimizeWindow();
-                if (action === "maximize") desktop.maximizeWindow();
-                if (action === "close") desktop.closeWindow();
-            });
-        }
-
         const sidebarBottom = document.querySelector(".sidebar-bottom");
         if (sidebarBottom && !document.getElementById("desktopSettingsButton")) {
             const settingsButton = document.createElement("button");
@@ -1303,15 +1338,15 @@ window.serverDashboard = {
             dialog.id = "desktopSettingsDialog";
             dialog.className = "desktop-settings-dialog";
             dialog.innerHTML = `
-                <div class="desktop-settings-head"><h2>桌面设置</h2><button class="desktop-settings-close" type="button" aria-label="关闭">×</button></div>
+                <div class="desktop-settings-head"><h2 data-desktop-i18n="desktopSettings">桌面设置</h2><button class="desktop-settings-close" type="button" aria-label="关闭">×</button></div>
                 <div class="desktop-settings-body">
                     <div class="desktop-setting-row">
-                        <div><strong>开机自动启动 XuanRealm</strong><small>仅在 Windows 登录后启动</small></div>
+                        <div><strong data-desktop-i18n="startup">开机自动启动 XuanRealm</strong><small data-desktop-i18n="startupHint">仅在 Windows 登录后启动</small></div>
                         <input id="desktopStartupToggle" type="checkbox">
                     </div>
                     <div>
-                        <strong>自定义背景照片</strong>
-                        <small>支持 JPG、JPEG 或 PNG</small>
+                        <strong data-desktop-i18n="background">自定义背景照片</strong>
+                        <small data-desktop-i18n="backgroundHint">支持 JPG、JPEG 或 PNG</small>
                         <div class="desktop-setting-actions" style="margin-top:10px">
                             <button id="desktopChooseBackground" class="primary" type="button">选择照片</button>
                             <button id="desktopResetBackground" type="button">恢复默认</button>
@@ -1343,6 +1378,10 @@ window.serverDashboard = {
         document.getElementById("desktopResetBackground")?.addEventListener("click", async () => {
             await desktop.resetBackground();
             applyBackground(null);
+        });
+        applyDesktopLanguage();
+        document.getElementById("languageToggle")?.addEventListener("click", () => {
+            window.setTimeout(applyDesktopLanguage, 0);
         });
     }
 };
