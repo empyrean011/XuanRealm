@@ -1,5 +1,10 @@
 window.serverDashboard = {
     init() {
+        if (window.xuanRealmDesktop?.isDesktop) {
+            document.documentElement.classList.add("xuanrealm-desktop");
+            document.querySelectorAll(".desktop-download-button").forEach((button) => button.remove());
+        }
+
         const grid = document.getElementById("serverGrid");
         if (!grid) return;
 

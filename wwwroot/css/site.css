@@ -122,6 +122,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .page-view[hidden] { display: none; }
 .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 26px; }
 .desktop-download-button { display: inline-flex; height: 27px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid #a9d647; border-radius: 4px; background: var(--accent); color: #141811; font: 700 10px Manrope, "DM Sans", "Microsoft YaHei", sans-serif; box-shadow: 0 8px 24px rgba(201, 243, 106, .08); white-space: nowrap; transition: background .18s, border-color .18s, transform .18s; }
+html.xuanrealm-desktop .desktop-download-button { display: none !important; }
 .desktop-download-button:hover { background: #d5fa82; border-color: #d5fa82; transform: translateY(-1px); }
 .desktop-download-button:focus-visible { outline: 2px solid #eef9cb; outline-offset: 3px; }
 .desktop-download-button svg { width: 15px; height: 15px; flex: 0 0 auto; stroke-width: 2; }
