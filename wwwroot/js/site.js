@@ -1293,15 +1293,26 @@ window.serverDashboard = {
 
         const style = document.createElement("style");
         style.textContent = `
-            html.xuanrealm-desktop, html.xuanrealm-desktop body { height: 100%; }
+            html.xuanrealm-desktop, html.xuanrealm-desktop body { min-height:100%; }
             html.xuanrealm-desktop body {
+                background: transparent;
+                background-image: none;
+            }
+            html.xuanrealm-desktop .desktop-background-layer {
+                position: fixed;
+                z-index: 0;
+                inset: 0;
+                background-color: #10111b;
                 background-image: var(--xuanrealm-desktop-background);
                 background-size: cover;
                 background-position: center;
                 background-repeat: no-repeat;
+                background-attachment: fixed;
+                pointer-events: none;
             }
+            html.xuanrealm-desktop .app-shell { position:relative; z-index:1; }
             html.xuanrealm-desktop .sidebar { background: rgba(17,19,20,.78); }
-            html.xuanrealm-desktop .main-panel { background: rgba(16,17,27,.20); }
+            html.xuanrealm-desktop .main-panel { position:relative; background: rgba(16,17,27,.20); }
             html.xuanrealm-desktop .topbar { background: rgba(16,17,27,.72); -webkit-app-region: drag; }
             html.xuanrealm-desktop .topbar button,
             html.xuanrealm-desktop .topbar a,
@@ -1326,6 +1337,13 @@ window.serverDashboard = {
             .desktop-window-control.close:hover { background:rgba(210,48,56,.88); color:#fff; }
         `;
         document.head.appendChild(style);
+
+        if (!document.querySelector(".desktop-background-layer")) {
+            const backgroundLayer = document.createElement("div");
+            backgroundLayer.className = "desktop-background-layer";
+            backgroundLayer.setAttribute("aria-hidden", "true");
+            document.body.insertBefore(backgroundLayer, document.body.firstChild);
+        }
 
         const topbarActions = document.querySelector(".topbar-actions");
         if (topbarActions && !document.querySelector("#desktopWindowControls")) {
