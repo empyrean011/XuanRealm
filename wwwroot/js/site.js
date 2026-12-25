@@ -1320,8 +1320,30 @@ window.serverDashboard = {
             .desktop-setting-actions { display:flex; flex-wrap:wrap; gap:8px; }
             .desktop-setting-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
             .desktop-setting-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
+            .desktop-window-controls { display:flex; align-items:center; align-self:stretch; height:66px; margin-right:-46px; -webkit-app-region:no-drag; }
+            .desktop-window-control { display:grid; width:46px; height:66px; place-items:center; border:0; border-left:1px solid rgba(255,255,255,.035); background:rgba(16,17,27,.18); color:#d5d8d3; font:400 15px/1 Arial,sans-serif; cursor:default; -webkit-app-region:no-drag; }
+            .desktop-window-control:hover { background:rgba(255,255,255,.12); }
+            .desktop-window-control.close:hover { background:rgba(210,48,56,.88); color:#fff; }
         `;
         document.head.appendChild(style);
+
+        const topbarActions = document.querySelector(".topbar-actions");
+        if (topbarActions && !document.querySelector("#desktopWindowControls")) {
+            const controls = document.createElement("div");
+            controls.id = "desktopWindowControls";
+            controls.className = "desktop-window-controls";
+            controls.innerHTML = `
+                <button class="desktop-window-control" type="button" data-window-action="minimize" aria-label="Minimize">−</button>
+                <button class="desktop-window-control" type="button" data-window-action="maximize" aria-label="Maximize">□</button>
+                <button class="desktop-window-control close" type="button" data-window-action="close" aria-label="Close">×</button>`;
+            topbarActions.appendChild(controls);
+            controls.addEventListener("click", (event) => {
+                const action = event.target.closest("[data-window-action]")?.dataset.windowAction;
+                if (action === "minimize") desktop.minimizeWindow();
+                if (action === "maximize") desktop.maximizeWindow();
+                if (action === "close") desktop.closeWindow();
+            });
+        }
 
         const sidebarBottom = document.querySelector(".sidebar-bottom");
         if (sidebarBottom && !document.getElementById("desktopSettingsButton")) {

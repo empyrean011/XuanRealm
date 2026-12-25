@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld("xuanRealmDesktop", Object.freeze({
   chooseBackground: () => ipcRenderer.invoke("desktop:choose-background"),
   saveBackgroundFile: (arrayBuffer, extension) => ipcRenderer.invoke("desktop:save-background-file", arrayBuffer, extension),
   resetBackground: () => ipcRenderer.invoke("desktop:reset-background"),
+  minimizeWindow: () => ipcRenderer.invoke("desktop:minimize"),
+  maximizeWindow: () => ipcRenderer.invoke("desktop:maximize"),
+  closeWindow: () => ipcRenderer.invoke("desktop:close"),
   onConnectionStatus: (callback) => {
     if (typeof callback !== "function") return;
     ipcRenderer.on("desktop:connection-status", (_event, status) => callback(status));
