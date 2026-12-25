@@ -158,6 +158,11 @@ if (!gotSingleInstanceLock) {
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
   });
+
+  app.on("before-quit", () => {
+    tray?.destroy();
+    tray = null;
+  });
 }
 
 function commonWebPreferences(overrides = {}) {
