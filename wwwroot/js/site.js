@@ -1373,7 +1373,12 @@ window.serverDashboard = {
         applyBackground(settings.backgroundData);
 
         const backgroundFile = document.getElementById("desktopBackgroundFile");
-        document.getElementById("desktopChooseBackground")?.addEventListener("click", () => {
+        document.getElementById("desktopChooseBackground")?.addEventListener("click", async () => {
+            if (typeof desktop.chooseBackground === "function") {
+                const data = await desktop.chooseBackground();
+                if (data) applyBackground(data);
+                return;
+            }
             backgroundFile?.click();
         });
         backgroundFile?.addEventListener("change", async () => {
