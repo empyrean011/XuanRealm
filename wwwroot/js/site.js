@@ -3,6 +3,7 @@ window.serverDashboard = {
         if (window.xuanRealmDesktop?.isDesktop) {
             document.documentElement.classList.add("xuanrealm-desktop");
             document.querySelectorAll(".desktop-download-button").forEach((button) => button.remove());
+            this.initDesktopShell();
         }
 
         const grid = document.getElementById("serverGrid");
@@ -1230,5 +1231,118 @@ window.serverDashboard = {
         refreshCssLiveServers();
         window.setInterval(refreshAllLiveServers, 60_000);
         window.setInterval(refreshCssLiveServers, 60_000);
+    },
+
+    async initDesktopShell() {
+        const desktop = window.xuanRealmDesktop;
+        if (!desktop) return;
+
+        const style = document.createElement("style");
+        style.textContent = `
+            html.xuanrealm-desktop, html.xuanrealm-desktop body { height: 100%; }
+            html.xuanrealm-desktop body {
+                background-image: var(--xuanrealm-desktop-background);
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+            html.xuanrealm-desktop .sidebar { background: rgba(17,19,20,.78); }
+            html.xuanrealm-desktop .main-panel { background: rgba(16,17,27,.20); }
+            html.xuanrealm-desktop .topbar { background: rgba(16,17,27,.72); -webkit-app-region: drag; }
+            html.xuanrealm-desktop .topbar button,
+            html.xuanrealm-desktop .topbar a,
+            html.xuanrealm-desktop .topbar-actions { -webkit-app-region: no-drag; }
+            .desktop-window-controls { display:flex; align-items:center; height:66px; margin-right:-46px; }
+            .desktop-window-control { width:46px; height:66px; border:0; background:transparent; color:#b9bdb7; font-size:14px; cursor:pointer; }
+            .desktop-window-control:hover { background:rgba(255,255,255,.08); }
+            .desktop-window-control.close:hover { background:#d83b42; color:white; }
+            .desktop-settings-button { width:100%; height:38px; margin:8px 0 0; border:1px solid #303534; border-radius:6px; background:#17191a; color:#bdc3bd; cursor:pointer; }
+            .desktop-settings-button:hover { background:#20231f; color:#eef0e9; }
+            .desktop-settings-dialog { width:min(460px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
+            .desktop-settings-dialog::backdrop { background:rgba(0,0,0,.62); }
+            .desktop-settings-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid #303534; }
+            .desktop-settings-head h2 { margin:0; font-size:16px; }
+            .desktop-settings-close { border:0; background:transparent; color:#abb1ad; font-size:22px; cursor:pointer; }
+            .desktop-settings-body { display:grid; gap:20px; padding:20px; }
+            .desktop-setting-row { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+            .desktop-setting-row strong { display:block; font-size:13px; }
+            .desktop-setting-row small { color:#858c87; }
+            .desktop-setting-actions { display:flex; flex-wrap:wrap; gap:8px; }
+            .desktop-setting-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
+            .desktop-setting-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
+        `;
+        document.head.appendChild(style);
+
+        const topbarActions = document.querySelector(".topbar-actions");
+        if (topbarActions && !document.querySelector("#desktopWindowControls")) {
+            const controls = document.createElement("div");
+            controls.className = "desktop-window-controls";
+            controls.id = "desktopWindowControls";
+            controls.innerHTML = '<button class="desktop-window-control" data-window-action="minimize" type="button" aria-label="最小化">─</button><button class="desktop-window-control" data-window-action="maximize" type="button" aria-label="最大化">□</button><button class="desktop-window-control close" data-window-action="close" type="button" aria-label="关闭">×</button>';
+            topbarActions.appendChild(controls);
+            controls.addEventListener("click", (event) => {
+                const action = event.target.closest("[data-window-action]")?.dataset.windowAction;
+                if (action === "minimize") desktop.minimizeWindow();
+                if (action === "maximize") desktop.maximizeWindow();
+                if (action === "close") desktop.closeWindow();
+            });
+        }
+
+        const sidebarBottom = document.querySelector(".sidebar-bottom");
+        if (sidebarBottom && !document.getElementById("desktopSettingsButton")) {
+            const settingsButton = document.createElement("button");
+            settingsButton.id = "desktopSettingsButton";
+            settingsButton.className = "desktop-settings-button";
+            settingsButton.type = "button";
+            settingsButton.textContent = "设置";
+            sidebarBottom.insertBefore(settingsButton, sidebarBottom.querySelector(".profile-link"));
+        }
+
+        if (!document.getElementById("desktopSettingsDialog")) {
+            const dialog = document.createElement("dialog");
+            dialog.id = "desktopSettingsDialog";
+            dialog.className = "desktop-settings-dialog";
+            dialog.innerHTML = `
+                <div class="desktop-settings-head"><h2>桌面设置</h2><button class="desktop-settings-close" type="button" aria-label="关闭">×</button></div>
+                <div class="desktop-settings-body">
+                    <div class="desktop-setting-row">
+                        <div><strong>开机自动启动 XuanRealm</strong><small>仅在 Windows 登录后启动</small></div>
+                        <input id="desktopStartupToggle" type="checkbox">
+                    </div>
+                    <div>
+                        <strong>自定义背景照片</strong>
+                        <small>支持 JPG、JPEG 或 PNG</small>
+                        <div class="desktop-setting-actions" style="margin-top:10px">
+                            <button id="desktopChooseBackground" class="primary" type="button">选择照片</button>
+                            <button id="desktopResetBackground" type="button">恢复默认</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.appendChild(dialog);
+        }
+
+        const settingsDialog = document.getElementById("desktopSettingsDialog");
+        document.getElementById("desktopSettingsButton")?.addEventListener("click", () => settingsDialog.showModal());
+        settingsDialog.querySelector(".desktop-settings-close")?.addEventListener("click", () => settingsDialog.close());
+
+        const settings = await desktop.getSettings();
+        const startupToggle = document.getElementById("desktopStartupToggle");
+        startupToggle.checked = Boolean(settings.startup);
+        startupToggle.addEventListener("change", () => desktop.setStartup(startupToggle.checked));
+
+        const applyBackground = (data) => {
+            if (data) document.documentElement.style.setProperty("--xuanrealm-desktop-background", `url("${data}")`);
+            else document.documentElement.style.removeProperty("--xuanrealm-desktop-background");
+        };
+        applyBackground(settings.backgroundData);
+
+        document.getElementById("desktopChooseBackground")?.addEventListener("click", async () => {
+            const data = await desktop.chooseBackground();
+            if (data) applyBackground(data);
+        });
+        document.getElementById("desktopResetBackground")?.addEventListener("click", async () => {
+            await desktop.resetBackground();
+            applyBackground(null);
+        });
     }
 };

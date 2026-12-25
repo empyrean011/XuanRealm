@@ -1,5 +1,6 @@
 const path = require("path");
 const { fileURLToPath } = require("url");
+const fs = require("fs");
 const { app, BrowserWindow, dialog, ipcMain, net, session, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 
@@ -19,6 +20,39 @@ let healthCheckRunning = false;
 let healthCheckRequest = null;
 let endpointMissing = false;
 let updateCheckStarted = false;
+
+function getSettingsPath() {
+  return path.join(app.getPath("userData"), "desktop-settings.json");
+}
+
+function loadDesktopSettings() {
+  try {
+    return JSON.parse(fs.readFileSync(getSettingsPath(), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function saveDesktopSettings(settings) {
+  fs.mkdirSync(path.dirname(getSettingsPath()), { recursive: true });
+  fs.writeFileSync(getSettingsPath(), JSON.stringify(settings, null, 2), "utf8");
+}
+
+function applyStartupSetting(enabled) {
+  app.setLoginItemSettings({
+    openAtLogin: Boolean(enabled),
+    path: process.execPath,
+    args: []
+  });
+}
+
+function getBackgroundData(backgroundPath) {
+  if (!backgroundPath || !fs.existsSync(backgroundPath)) return null;
+  const extension = path.extname(backgroundPath).toLowerCase();
+  if (![".jpg", ".jpeg", ".png"].includes(extension)) return null;
+  const mime = extension === ".png" ? "image/png" : "image/jpeg";
+  return `data:${mime};base64,${fs.readFileSync(backgroundPath).toString("base64")}`;
+}
 
 function sendUpdateStatus(status, detail = {}) {
   if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) return;
@@ -88,7 +122,10 @@ if (!gotSingleInstanceLock) {
     mainWindow.focus();
   });
 
-  app.whenReady().then(createMainWindow);
+  app.whenReady().then(() => {
+    applyStartupSetting(Boolean(loadDesktopSettings().startup));
+    createMainWindow();
+  });
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
@@ -108,6 +145,58 @@ function commonWebPreferences(overrides = {}) {
     ...overrides
   };
 }
+
+ipcMain.handle("desktop:get-settings", () => {
+  const settings = loadDesktopSettings();
+  return {
+    startup: Boolean(settings.startup),
+    backgroundData: getBackgroundData(settings.backgroundPath)
+  };
+});
+
+ipcMain.handle("desktop:set-startup", (_event, enabled) => {
+  const settings = loadDesktopSettings();
+  settings.startup = Boolean(enabled);
+  applyStartupSetting(settings.startup);
+  saveDesktopSettings(settings);
+  return settings.startup;
+});
+
+ipcMain.handle("desktop:choose-background", async () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return null;
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "选择桌面背景",
+    properties: ["openFile"],
+    filters: [{ name: "图片", extensions: ["jpg", "jpeg", "png"] }]
+  });
+  if (result.canceled || !result.filePaths.length) return null;
+
+  const source = result.filePaths[0];
+  const extension = path.extname(source).toLowerCase();
+  if (![".jpg", ".jpeg", ".png"].includes(extension)) return null;
+  const destination = path.join(app.getPath("userData"), `desktop-background${extension}`);
+  fs.copyFileSync(source, destination);
+
+  const settings = loadDesktopSettings();
+  settings.backgroundPath = destination;
+  saveDesktopSettings(settings);
+  return getBackgroundData(destination);
+});
+
+ipcMain.handle("desktop:reset-background", () => {
+  const settings = loadDesktopSettings();
+  delete settings.backgroundPath;
+  saveDesktopSettings(settings);
+  return true;
+});
+
+ipcMain.handle("desktop:minimize", () => mainWindow?.minimize());
+ipcMain.handle("desktop:maximize", () => {
+  if (!mainWindow) return;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  else mainWindow.maximize();
+});
+ipcMain.handle("desktop:close", () => mainWindow?.close());
 
 function isXuanRealmUrl(rawUrl) {
   try {
@@ -453,6 +542,7 @@ function createMainWindow() {
     icon: path.join(__dirname, "assets", "icon.ico"),
     backgroundColor: "#10111B",
     autoHideMenuBar: true,
+    frame: false,
     webPreferences: commonWebPreferences({
       partition: SESSION_PARTITION
     })

@@ -1,6 +1,6 @@
 {
   "name": "xuanrealm-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "XuanRealm Windows desktop client",
   "main": "main.js",
   "author": "XuanRealm",
