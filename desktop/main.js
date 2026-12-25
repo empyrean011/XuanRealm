@@ -117,6 +117,15 @@ function loadWebsite(win) {
   win.loadURL(WEBSITE_URL).catch(() => showErrorPage(win));
 }
 
+function hideDesktopDownloadButton(win) {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+
+  win.webContents.executeJavaScript(`
+    document.documentElement.classList.add("xuanrealm-desktop");
+    document.querySelectorAll(".desktop-download-button").forEach((button) => button.remove());
+  `).catch(() => {});
+}
+
 function clearHealthRetryTimer() {
   if (healthRetryTimer) {
     clearTimeout(healthRetryTimer);
@@ -282,6 +291,10 @@ function startColdStart(win) {
 }
 
 function configureMainWindowNavigation(win) {
+  win.webContents.on("did-finish-load", () => {
+    if (isXuanRealmUrl(win.webContents.getURL())) hideDesktopDownloadButton(win);
+  });
+
   win.webContents.on("will-navigate", (event, url) => {
     if (isLocalDesktopUrl(url)) return;
 
