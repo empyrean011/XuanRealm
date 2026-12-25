@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("xuanRealmDesktop", Object.freeze({
   installUpdate: () => ipcRenderer.invoke("desktop:install-update"),
   getSettings: () => ipcRenderer.invoke("desktop:get-settings"),
   setStartup: (enabled) => ipcRenderer.invoke("desktop:set-startup", enabled),
+  setCloseBehavior: (behavior) => ipcRenderer.invoke("desktop:set-close-behavior", behavior),
   chooseBackground: () => ipcRenderer.invoke("desktop:choose-background"),
   saveBackgroundFile: (arrayBuffer, extension) => ipcRenderer.invoke("desktop:save-background-file", arrayBuffer, extension),
   resetBackground: () => ipcRenderer.invoke("desktop:reset-background"),

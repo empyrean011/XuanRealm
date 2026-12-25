@@ -1255,6 +1255,10 @@ window.serverDashboard = {
                 backgroundHint: "支持 JPG、JPEG 或 PNG",
                 choosePhoto: "选择照片",
                 resetDefault: "恢复默认",
+                closeBehavior: "关闭窗口时",
+                closeBehaviorHint: "选择关闭按钮的处理方式",
+                closeToTray: "隐藏到系统托盘",
+                closeAndExit: "直接退出",
                 close: "关闭"
             },
             en: {
@@ -1266,6 +1270,10 @@ window.serverDashboard = {
                 backgroundHint: "JPG, JPEG or PNG are supported",
                 choosePhoto: "Choose photo",
                 resetDefault: "Reset to default",
+                closeBehavior: "When closing the window",
+                closeBehaviorHint: "Choose how the close button behaves",
+                closeToTray: "Hide to system tray",
+                closeAndExit: "Exit completely",
                 close: "Close"
             }
         };
@@ -1284,6 +1292,12 @@ window.serverDashboard = {
             document.querySelector("[data-desktop-i18n='startupHint']")?.replaceChildren(strings.startupHint);
             document.querySelector("[data-desktop-i18n='background']")?.replaceChildren(strings.background);
             document.querySelector("[data-desktop-i18n='backgroundHint']")?.replaceChildren(strings.backgroundHint);
+            document.querySelector("[data-desktop-i18n='closeBehavior']")?.replaceChildren(strings.closeBehavior);
+            document.querySelector("[data-desktop-i18n='closeBehaviorHint']")?.replaceChildren(strings.closeBehaviorHint);
+            const closeToTrayOption = document.querySelector("[data-desktop-i18n-option='closeToTray']");
+            if (closeToTrayOption) closeToTrayOption.textContent = strings.closeToTray;
+            const closeAndExitOption = document.querySelector("[data-desktop-i18n-option='closeAndExit']");
+            if (closeAndExitOption) closeAndExitOption.textContent = strings.closeAndExit;
             const chooseButton = document.getElementById("desktopChooseBackground");
             if (chooseButton) chooseButton.textContent = strings.choosePhoto;
             const resetButton = document.getElementById("desktopResetBackground");
@@ -1328,6 +1342,7 @@ window.serverDashboard = {
             .desktop-setting-row { display:flex; align-items:center; justify-content:space-between; gap:16px; }
             .desktop-setting-row strong { display:block; font-size:13px; }
             .desktop-setting-row small { color:#858c87; }
+            .desktop-setting-row select { max-width:190px; border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:7px 9px; }
             .desktop-setting-actions { display:flex; flex-wrap:wrap; gap:8px; }
             .desktop-setting-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
             .desktop-setting-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
@@ -1384,6 +1399,13 @@ window.serverDashboard = {
                         <div><strong data-desktop-i18n="startup">开机自动启动 XuanRealm</strong><small data-desktop-i18n="startupHint">仅在 Windows 登录后启动</small></div>
                         <input id="desktopStartupToggle" type="checkbox">
                     </div>
+                    <div class="desktop-setting-row">
+                        <div><strong data-desktop-i18n="closeBehavior">关闭窗口时</strong><small data-desktop-i18n="closeBehaviorHint">选择关闭按钮的处理方式</small></div>
+                        <select id="desktopCloseBehavior">
+                            <option value="tray" data-desktop-i18n-option="closeToTray">隐藏到系统托盘</option>
+                            <option value="exit" data-desktop-i18n-option="closeAndExit">直接退出</option>
+                        </select>
+                    </div>
                     <div>
                         <strong data-desktop-i18n="background">自定义背景照片</strong>
                         <small data-desktop-i18n="backgroundHint">支持 JPG、JPEG 或 PNG</small>
@@ -1405,6 +1427,13 @@ window.serverDashboard = {
         const startupToggle = document.getElementById("desktopStartupToggle");
         startupToggle.checked = Boolean(settings.startup);
         startupToggle.addEventListener("change", () => desktop.setStartup(startupToggle.checked));
+        const closeBehavior = document.getElementById("desktopCloseBehavior");
+        closeBehavior.value = settings.closeBehavior === "exit" ? "exit" : "tray";
+        closeBehavior.addEventListener("change", () => {
+            if (typeof desktop.setCloseBehavior === "function") {
+                desktop.setCloseBehavior(closeBehavior.value);
+            }
+        });
 
         const applyBackground = (data) => {
             if (data) document.documentElement.style.setProperty("--xuanrealm-desktop-background", `url("${data}")`);

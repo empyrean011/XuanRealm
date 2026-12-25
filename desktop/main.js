@@ -1,7 +1,7 @@
 const path = require("path");
 const { fileURLToPath } = require("url");
 const fs = require("fs");
-const { app, BrowserWindow, dialog, ipcMain, net, session, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, Tray, net, session, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 
 const WEBSITE_URL = "https://xuanrealm.onrender.com";
@@ -20,6 +20,29 @@ let healthCheckRunning = false;
 let healthCheckRequest = null;
 let endpointMissing = false;
 let updateCheckStarted = false;
+let tray = null;
+
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createMainWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function createTray() {
+  if (tray) return;
+  tray = new Tray(path.join(__dirname, "assets", "icon.ico"));
+  tray.setToolTip("玄域 XuanRealm");
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: "显示 XuanRealm", click: showMainWindow },
+    { type: "separator" },
+    { label: "退出", click: () => app.quit() }
+  ]));
+  tray.on("click", showMainWindow);
+}
 
 function getSettingsPath() {
   return path.join(app.getPath("userData"), "desktop-settings.json");
@@ -124,6 +147,7 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(() => {
     applyStartupSetting(Boolean(loadDesktopSettings().startup));
+    createTray();
     createMainWindow();
   });
 
@@ -150,6 +174,7 @@ ipcMain.handle("desktop:get-settings", () => {
   const settings = loadDesktopSettings();
   return {
     startup: Boolean(settings.startup),
+    closeBehavior: settings.closeBehavior === "exit" ? "exit" : "tray",
     backgroundData: getBackgroundData(settings.backgroundPath)
   };
 });
@@ -160,6 +185,13 @@ ipcMain.handle("desktop:set-startup", (_event, enabled) => {
   applyStartupSetting(settings.startup);
   saveDesktopSettings(settings);
   return settings.startup;
+});
+
+ipcMain.handle("desktop:set-close-behavior", (_event, behavior) => {
+  const settings = loadDesktopSettings();
+  settings.closeBehavior = behavior === "exit" ? "exit" : "tray";
+  saveDesktopSettings(settings);
+  return settings.closeBehavior;
 });
 
 ipcMain.handle("desktop:choose-background", async () => {
@@ -217,7 +249,11 @@ ipcMain.handle("desktop:maximize", () => {
   if (mainWindow.isMaximized()) mainWindow.unmaximize();
   else mainWindow.maximize();
 });
-ipcMain.handle("desktop:close", () => mainWindow?.close());
+ipcMain.handle("desktop:close", () => {
+  if (!mainWindow) return;
+  if (loadDesktopSettings().closeBehavior === "exit") mainWindow.close();
+  else mainWindow.hide();
+});
 
 function isXuanRealmUrl(rawUrl) {
   try {
