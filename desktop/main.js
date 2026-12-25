@@ -183,6 +183,27 @@ ipcMain.handle("desktop:choose-background", async () => {
   return getBackgroundData(destination);
 });
 
+ipcMain.handle("desktop:save-background-file", (_event, arrayBuffer, extension) => {
+  const normalizedExtension = String(extension).toLowerCase();
+  if (![".jpg", ".jpeg", ".png"].includes(normalizedExtension)) return null;
+
+  const buffer = Buffer.from(arrayBuffer);
+  if (!buffer.length) return null;
+  const isPng = buffer.length >= 8 &&
+    buffer[0] === 0x89 && buffer.toString("ascii", 1, 4) === "PNG";
+  const isJpeg = buffer.length >= 3 &&
+    buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (!isPng && !isJpeg) return null;
+
+  const destination = path.join(app.getPath("userData"), `desktop-background${normalizedExtension}`);
+  fs.writeFileSync(destination, buffer);
+
+  const settings = loadDesktopSettings();
+  settings.backgroundPath = destination;
+  saveDesktopSettings(settings);
+  return getBackgroundData(destination);
+});
+
 ipcMain.handle("desktop:reset-background", () => {
   const settings = loadDesktopSettings();
   delete settings.backgroundPath;

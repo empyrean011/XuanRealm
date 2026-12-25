@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("xuanRealmDesktop", Object.freeze({
   getSettings: () => ipcRenderer.invoke("desktop:get-settings"),
   setStartup: (enabled) => ipcRenderer.invoke("desktop:set-startup", enabled),
   chooseBackground: () => ipcRenderer.invoke("desktop:choose-background"),
+  saveBackgroundFile: (arrayBuffer, extension) => ipcRenderer.invoke("desktop:save-background-file", arrayBuffer, extension),
   resetBackground: () => ipcRenderer.invoke("desktop:reset-background"),
   onConnectionStatus: (callback) => {
     if (typeof callback !== "function") return;

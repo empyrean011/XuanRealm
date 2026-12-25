@@ -1350,6 +1350,7 @@ window.serverDashboard = {
                         <div class="desktop-setting-actions" style="margin-top:10px">
                             <button id="desktopChooseBackground" class="primary" type="button">选择照片</button>
                             <button id="desktopResetBackground" type="button">恢复默认</button>
+                            <input id="desktopBackgroundFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
                         </div>
                     </div>
                 </div>`;
@@ -1371,9 +1372,18 @@ window.serverDashboard = {
         };
         applyBackground(settings.backgroundData);
 
-        document.getElementById("desktopChooseBackground")?.addEventListener("click", async () => {
-            const data = await desktop.chooseBackground();
+        const backgroundFile = document.getElementById("desktopBackgroundFile");
+        document.getElementById("desktopChooseBackground")?.addEventListener("click", () => {
+            backgroundFile?.click();
+        });
+        backgroundFile?.addEventListener("change", async () => {
+            const file = backgroundFile.files?.[0];
+            if (!file) return;
+            const extension = `.${(file.name.split(".").pop() || "").toLowerCase()}`;
+            if (![".jpg", ".jpeg", ".png"].includes(extension)) return;
+            const data = await desktop.saveBackgroundFile(await file.arrayBuffer(), extension);
             if (data) applyBackground(data);
+            backgroundFile.value = "";
         });
         document.getElementById("desktopResetBackground")?.addEventListener("click", async () => {
             await desktop.resetBackground();
