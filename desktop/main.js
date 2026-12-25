@@ -1,6 +1,7 @@
 const path = require("path");
 const { fileURLToPath } = require("url");
-const { app, BrowserWindow, ipcMain, net, session, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, net, session, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 
 const WEBSITE_URL = "https://xuanrealm.onrender.com";
 const HEALTH_URL = `${WEBSITE_URL}/healthz`;
@@ -17,6 +18,64 @@ let healthRetryTimer = null;
 let healthCheckRunning = false;
 let healthCheckRequest = null;
 let endpointMissing = false;
+let updateCheckStarted = false;
+
+function sendUpdateStatus(status, detail = {}) {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) return;
+  mainWindow.webContents.send("desktop:update-status", { status, ...detail });
+}
+
+function configureAutoUpdater() {
+  if (!app.isPackaged || updateCheckStarted) return;
+  updateCheckStarted = true;
+  autoUpdater.autoDownload = false;
+
+  autoUpdater.on("checking-for-update", () => sendUpdateStatus("checking"));
+  autoUpdater.on("update-available", (info) => {
+    sendUpdateStatus("available", { version: info.version });
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+
+    dialog.showMessageBox(mainWindow, {
+      type: "info",
+      title: "发现新版本",
+      message: `发现 XuanRealm 新版本 ${info.version}，是否立即下载？`,
+      buttons: ["立即下载", "稍后"]
+    }).then(({ response }) => {
+      if (response === 0) {
+        sendUpdateStatus("downloading");
+        autoUpdater.downloadUpdate().catch((error) => {
+          sendUpdateStatus("error", { message: error?.message || String(error) });
+        });
+      }
+    }).catch(() => {});
+  });
+  autoUpdater.on("update-not-available", (info) => {
+    sendUpdateStatus("not-available", { version: info.version });
+  });
+  autoUpdater.on("download-progress", (progress) => {
+    sendUpdateStatus("downloading", { percent: progress.percent });
+  });
+  autoUpdater.on("update-downloaded", (info) => {
+    sendUpdateStatus("downloaded", { version: info.version });
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+
+    dialog.showMessageBox(mainWindow, {
+      type: "info",
+      title: "更新已下载",
+      message: "新版本已下载完成，是否立即退出并安装？",
+      buttons: ["立即安装", "稍后"]
+    }).then(({ response }) => {
+      if (response === 0) autoUpdater.quitAndInstall();
+    }).catch(() => {});
+  });
+  autoUpdater.on("error", (error) => {
+    sendUpdateStatus("error", { message: error?.message || String(error) });
+  });
+
+  autoUpdater.checkForUpdates().catch((error) => {
+    sendUpdateStatus("error", { message: error?.message || String(error) });
+  });
+}
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -402,6 +461,7 @@ function createMainWindow() {
   mainWindow.removeMenu();
   configureMainWindowNavigation(mainWindow);
   startColdStart(mainWindow);
+  configureAutoUpdater();
 
   mainWindow.on("closed", () => {
     clearHealthRetryTimer();
@@ -419,4 +479,15 @@ ipcMain.handle("desktop:retry-health", () => {
   endpointMissing = false;
   clearHealthRetryTimer();
   checkHealth();
+});
+
+ipcMain.handle("desktop:check-for-updates", () => {
+  if (!app.isPackaged) return;
+  autoUpdater.checkForUpdates().catch((error) => {
+    sendUpdateStatus("error", { message: error?.message || String(error) });
+  });
+});
+
+ipcMain.handle("desktop:install-update", () => {
+  autoUpdater.quitAndInstall();
 });

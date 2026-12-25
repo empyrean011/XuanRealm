@@ -10,6 +10,9 @@
     "build": "electron-builder --win nsis",
     "package:win": "electron-builder --win nsis"
   },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
   "devDependencies": {
     "electron": "^38.2.2",
     "electron-builder": "^26.1.0"
@@ -36,6 +39,13 @@
       "icon": "assets/icon.ico",
       "artifactName": "XuanRealm-Setup.${ext}"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "empyrean011",
+        "repo": "XuanRealm"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
