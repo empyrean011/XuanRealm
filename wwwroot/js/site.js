@@ -238,6 +238,7 @@ window.serverDashboard = {
         let ascending = false;
         let communityStatus = "connecting";
         let communityLastUpdatedAt;
+        let communityFailedServers = [];
         let cssStatus = "connecting";
         let cssLastUpdatedAt;
         let toastTimer;
@@ -689,7 +690,10 @@ window.serverDashboard = {
                 return;
             }
             if (communityStatus === "failed") {
-                updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("社区服务器数据更新失败")}`;
+                const failedServers = communityFailedServers.length > 0
+                    ? ` (${communityFailedServers.map(escapeHtml).join(", ")})`
+                    : "";
+                updatedLabel.innerHTML = `<span class="status-error-dot"></span>${translate("社区服务器数据更新失败")}${failedServers}`;
             } else if (communityStatus === "updated" && communityLastUpdatedAt) {
                 const time = communityLastUpdatedAt.toLocaleTimeString(
                     currentLanguage === "en" ? "en-US" : "zh-CN",
@@ -1028,10 +1032,12 @@ window.serverDashboard = {
 
                 if (failedCommunities.length > 0) {
                     communityStatus = "failed";
+                    communityFailedServers = failedCommunities;
                     updateCommunityStatus();
                     return;
                 }
 
+                communityFailedServers = [];
                 communityLastUpdatedAt = new Date();
                 communityStatus = "updated";
                 updateCommunityStatus();
@@ -1237,8 +1243,8 @@ window.serverDashboard = {
         refreshAccountDisplay();
         refreshAllLiveServers();
         refreshCssLiveServers();
-        window.setInterval(refreshAllLiveServers, 60_000);
-        window.setInterval(refreshCssLiveServers, 60_000);
+        window.setInterval(refreshAllLiveServers, 30_000);
+        window.setInterval(refreshCssLiveServers, 30_000);
     },
 
     async initDesktopShell() {
