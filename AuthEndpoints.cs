@@ -25,7 +25,6 @@ public static partial class AuthEndpoints
 
             if (context.User.FindFirstValue("auth_provider") != "Steam")
             {
-                await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
                 return Results.Unauthorized();
             }
 
