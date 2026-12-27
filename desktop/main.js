@@ -193,7 +193,18 @@ ipcMain.handle("desktop:save-background-file", (_event, arrayBuffer, extension) 
   const normalizedExtension = String(extension).toLowerCase();
   if (![".jpg", ".jpeg", ".png"].includes(normalizedExtension)) return null;
 
-  const buffer = Buffer.from(arrayBuffer);
+  let buffer;
+  if (Buffer.isBuffer(arrayBuffer)) {
+    buffer = arrayBuffer;
+  } else if (arrayBuffer instanceof ArrayBuffer) {
+    buffer = Buffer.from(arrayBuffer);
+  } else if (ArrayBuffer.isView(arrayBuffer)) {
+    buffer = Buffer.from(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
+  } else if (arrayBuffer?.type === "Buffer" && Array.isArray(arrayBuffer.data)) {
+    buffer = Buffer.from(arrayBuffer.data);
+  } else {
+    return null;
+  }
   if (!buffer.length) return null;
   const isPng = buffer.length >= 8 &&
     buffer[0] === 0x89 && buffer.toString("ascii", 1, 4) === "PNG";

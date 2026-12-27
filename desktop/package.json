@@ -1,6 +1,6 @@
 {
   "name": "xuanrealm-desktop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "XuanRealm Windows desktop client",
   "main": "main.js",
   "author": "XuanRealm",
@@ -37,7 +37,7 @@
         "nsis"
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "XuanRealm-Setup.${ext}"
+      "artifactName": "xuanrealm-setup.${ext}"
     },
     "publish": [
       {

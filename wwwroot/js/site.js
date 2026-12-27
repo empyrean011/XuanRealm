@@ -1507,8 +1507,15 @@ window.serverDashboard = {
         });
 
         const applyBackground = (data) => {
-            if (data) document.documentElement.style.setProperty("--xuanrealm-desktop-background", `url("${data}")`);
-            else document.documentElement.style.removeProperty("--xuanrealm-desktop-background");
+            const backgroundLayer = document.querySelector(".desktop-background-layer");
+            if (data) {
+                const backgroundUrl = `url("${data}")`;
+                document.documentElement.style.setProperty("--xuanrealm-desktop-background", backgroundUrl);
+                if (backgroundLayer) backgroundLayer.style.backgroundImage = backgroundUrl;
+            } else {
+                document.documentElement.style.removeProperty("--xuanrealm-desktop-background");
+                if (backgroundLayer) backgroundLayer.style.removeProperty("background-image");
+            }
         };
         applyBackground(settings.backgroundData);
 
@@ -1621,7 +1628,11 @@ window.serverDashboard = {
                 canvas.toBlob(async (blob) => {
                     if (!blob) return;
                     const saved = await desktop.saveBackgroundFile(await blob.arrayBuffer(), ".png");
-                    if (saved) applyBackground(saved);
+                    if (saved) {
+                        applyBackground(saved);
+                    } else {
+                        window.alert("背景照片保存失败，请重新选择照片或更新桌面客户端。");
+                    }
                     editor.close();
                 }, "image/png");
             });
