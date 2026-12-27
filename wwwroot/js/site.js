@@ -1385,6 +1385,21 @@ window.serverDashboard = {
             .desktop-setting-actions { display:flex; flex-wrap:wrap; gap:8px; }
             .desktop-setting-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
             .desktop-setting-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
+            .desktop-background-editor { width:min(760px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
+            .desktop-background-editor::backdrop { background:rgba(0,0,0,.72); }
+            .desktop-background-editor-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid #303534; }
+            .desktop-background-editor-head h2 { margin:0; font-size:16px; }
+            .desktop-background-editor-close { border:0; background:transparent; color:#abb1ad; font-size:22px; cursor:pointer; }
+            .desktop-background-editor-body { padding:18px; }
+            .desktop-background-editor-stage { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:#0b0c10; cursor:grab; touch-action:none; }
+            .desktop-background-editor-stage.dragging { cursor:grabbing; }
+            .desktop-background-editor-stage img { position:absolute; left:50%; top:50%; max-width:none; user-select:none; pointer-events:none; transform:translate(-50%,-50%); }
+            .desktop-background-editor-stage::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); pointer-events:none; }
+            .desktop-background-editor-controls { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin-top:14px; color:#abb1ad; font-size:12px; }
+            .desktop-background-editor-controls input { width:100%; accent-color:#c8ed73; }
+            .desktop-background-editor-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+            .desktop-background-editor-actions button { border:1px solid #3a403b; border-radius:6px; background:#242724; color:#e9ede6; padding:8px 12px; cursor:pointer; }
+            .desktop-background-editor-actions button.primary { background:#c8ed73; color:#171815; border-color:#c8ed73; }
             .desktop-window-controls { display:flex; align-items:center; align-self:stretch; height:66px; margin-right:-46px; -webkit-app-region:no-drag; }
             .desktop-window-control { display:grid; width:46px; height:66px; place-items:center; border:0; border-left:1px solid rgba(255,255,255,.035); background:rgba(16,17,27,.18); color:#d5d8d3; font:400 15px/1 Arial,sans-serif; cursor:default; -webkit-app-region:no-drag; }
             .desktop-window-control:hover { background:rgba(255,255,255,.12); }
@@ -1497,11 +1512,128 @@ window.serverDashboard = {
         };
         applyBackground(settings.backgroundData);
 
+        const openBackgroundEditor = (data) => {
+            if (!data) return;
+            let editor = document.getElementById("desktopBackgroundEditor");
+            if (!editor) {
+                editor = document.createElement("dialog");
+                editor.id = "desktopBackgroundEditor";
+                editor.className = "desktop-background-editor";
+                document.body.appendChild(editor);
+            }
+            editor.innerHTML = `
+                <div class="desktop-background-editor-head"><h2>调整照片显示位置</h2><button class="desktop-background-editor-close" type="button" aria-label="关闭">×</button></div>
+                <div class="desktop-background-editor-body">
+                    <div class="desktop-background-editor-stage"><img alt=""></div>
+                    <div class="desktop-background-editor-controls"><span>缩放</span><input type="range" min="100" max="300" value="100"><output>100%</output></div>
+                    <div class="desktop-background-editor-actions"><button type="button" data-editor-action="cancel">取消</button><button class="primary" type="button" data-editor-action="save">应用</button></div>
+                </div>`;
+
+            const stage = editor.querySelector(".desktop-background-editor-stage");
+            const image = stage.querySelector("img");
+            const zoom = editor.querySelector('input[type="range"]');
+            const zoomOutput = editor.querySelector("output");
+            let naturalWidth = 0;
+            let naturalHeight = 0;
+            let panX = 0;
+            let panY = 0;
+            let dragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let panStartX = 0;
+            let panStartY = 0;
+
+            const constrainPan = () => {
+                const rect = stage.getBoundingClientRect();
+                const base = Math.max(rect.width / naturalWidth, rect.height / naturalHeight);
+                const zoomValue = Number(zoom.value) / 100;
+                const renderedWidth = naturalWidth * base * zoomValue;
+                const renderedHeight = naturalHeight * base * zoomValue;
+                panX = Math.max(-(renderedWidth - rect.width) / 2, Math.min((renderedWidth - rect.width) / 2, panX));
+                panY = Math.max(-(renderedHeight - rect.height) / 2, Math.min((renderedHeight - rect.height) / 2, panY));
+            };
+
+            const render = () => {
+                const rect = stage.getBoundingClientRect();
+                const base = Math.max(rect.width / naturalWidth, rect.height / naturalHeight);
+                const zoomValue = Number(zoom.value) / 100;
+                constrainPan();
+                image.style.width = `${naturalWidth * base * zoomValue}px`;
+                image.style.height = `${naturalHeight * base * zoomValue}px`;
+                image.style.left = `calc(50% + ${panX}px)`;
+                image.style.top = `calc(50% + ${panY}px)`;
+                zoomOutput.textContent = `${zoom.value}%`;
+            };
+
+            image.onload = () => {
+                naturalWidth = image.naturalWidth;
+                naturalHeight = image.naturalHeight;
+                panX = 0;
+                panY = 0;
+                render();
+            };
+            image.src = data;
+
+            zoom.addEventListener("input", render);
+            stage.addEventListener("pointerdown", (event) => {
+                dragging = true;
+                dragStartX = event.clientX;
+                dragStartY = event.clientY;
+                panStartX = panX;
+                panStartY = panY;
+                stage.classList.add("dragging");
+                stage.setPointerCapture(event.pointerId);
+            });
+            stage.addEventListener("pointermove", (event) => {
+                if (!dragging) return;
+                panX = panStartX + event.clientX - dragStartX;
+                panY = panStartY + event.clientY - dragStartY;
+                render();
+            });
+            const stopDragging = () => {
+                dragging = false;
+                stage.classList.remove("dragging");
+            };
+            stage.addEventListener("pointerup", stopDragging);
+            stage.addEventListener("pointercancel", stopDragging);
+
+            editor.querySelector(".desktop-background-editor-close").addEventListener("click", () => editor.close());
+            editor.querySelector('[data-editor-action="cancel"]').addEventListener("click", () => editor.close());
+            editor.querySelector('[data-editor-action="save"]').addEventListener("click", () => {
+                if (!naturalWidth || !naturalHeight) return;
+                const rect = stage.getBoundingClientRect();
+                const base = Math.max(rect.width / naturalWidth, rect.height / naturalHeight);
+                const zoomValue = Number(zoom.value) / 100;
+                const renderedWidth = naturalWidth * base * zoomValue;
+                const renderedHeight = naturalHeight * base * zoomValue;
+                const visibleWidth = naturalWidth * rect.width / renderedWidth;
+                const visibleHeight = naturalHeight * rect.height / renderedHeight;
+                let sourceX = naturalWidth / 2 - panX / renderedWidth * naturalWidth - visibleWidth / 2;
+                let sourceY = naturalHeight / 2 - panY / renderedHeight * naturalHeight - visibleHeight / 2;
+                sourceX = Math.max(0, Math.min(naturalWidth - visibleWidth, sourceX));
+                sourceY = Math.max(0, Math.min(naturalHeight - visibleHeight, sourceY));
+
+                const canvas = document.createElement("canvas");
+                canvas.width = 1600;
+                canvas.height = 900;
+                const context = canvas.getContext("2d");
+                context.drawImage(image, sourceX, sourceY, visibleWidth, visibleHeight, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(async (blob) => {
+                    if (!blob) return;
+                    const saved = await desktop.saveBackgroundFile(await blob.arrayBuffer(), ".png");
+                    if (saved) applyBackground(saved);
+                    editor.close();
+                }, "image/png");
+            });
+
+            if (typeof editor.showModal === "function") editor.showModal();
+        };
+
         const backgroundFile = document.getElementById("desktopBackgroundFile");
         document.getElementById("desktopChooseBackground")?.addEventListener("click", async () => {
             if (typeof desktop.chooseBackground === "function") {
                 const data = await desktop.chooseBackground();
-                if (data) applyBackground(data);
+                if (data) openBackgroundEditor(data);
                 return;
             }
             backgroundFile?.click();
@@ -1511,8 +1643,9 @@ window.serverDashboard = {
             if (!file) return;
             const extension = `.${(file.name.split(".").pop() || "").toLowerCase()}`;
             if (![".jpg", ".jpeg", ".png"].includes(extension)) return;
-            const data = await desktop.saveBackgroundFile(await file.arrayBuffer(), extension);
-            if (data) applyBackground(data);
+            const reader = new FileReader();
+            reader.onload = () => openBackgroundEditor(String(reader.result));
+            reader.readAsDataURL(file);
             backgroundFile.value = "";
         });
         document.getElementById("desktopResetBackground")?.addEventListener("click", async () => {

@@ -186,13 +186,7 @@ ipcMain.handle("desktop:choose-background", async () => {
   const source = result.filePaths[0];
   const extension = path.extname(source).toLowerCase();
   if (![".jpg", ".jpeg", ".png"].includes(extension)) return null;
-  const destination = path.join(app.getPath("userData"), `desktop-background${extension}`);
-  fs.copyFileSync(source, destination);
-
-  const settings = loadDesktopSettings();
-  settings.backgroundPath = destination;
-  saveDesktopSettings(settings);
-  return getBackgroundData(destination);
+  return getBackgroundData(source);
 });
 
 ipcMain.handle("desktop:save-background-file", (_event, arrayBuffer, extension) => {
