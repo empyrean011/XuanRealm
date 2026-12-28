@@ -1265,6 +1265,10 @@ window.serverDashboard = {
                 closeBehaviorHint: "选择关闭按钮的处理方式",
                 closeToTray: "隐藏到系统托盘",
                 closeAndExit: "直接退出",
+                cardStyle: "卡片样式",
+                cardStyleHint: "选择服务器卡片的显示效果",
+                cardOriginal: "原样",
+                cardTransparent: "透明",
                 close: "关闭",
                 updateTitle: "软件更新",
                 updateAvailable: "发现新版本",
@@ -1290,6 +1294,10 @@ window.serverDashboard = {
                 closeBehaviorHint: "Choose how the close button behaves",
                 closeToTray: "Hide to system tray",
                 closeAndExit: "Exit completely",
+                cardStyle: "Card style",
+                cardStyleHint: "Choose how server cards are displayed",
+                cardOriginal: "Original",
+                cardTransparent: "Transparent",
                 close: "Close",
                 updateTitle: "Software Update",
                 updateAvailable: "Update Available",
@@ -1324,6 +1332,12 @@ window.serverDashboard = {
             if (closeToTrayOption) closeToTrayOption.textContent = strings.closeToTray;
             const closeAndExitOption = document.querySelector("[data-desktop-i18n-option='closeAndExit']");
             if (closeAndExitOption) closeAndExitOption.textContent = strings.closeAndExit;
+            const cardOriginalOption = document.querySelector("[data-desktop-i18n-option='cardOriginal']");
+            if (cardOriginalOption) cardOriginalOption.textContent = strings.cardOriginal;
+            const cardTransparentOption = document.querySelector("[data-desktop-i18n-option='cardTransparent']");
+            if (cardTransparentOption) cardTransparentOption.textContent = strings.cardTransparent;
+            document.querySelector("[data-desktop-i18n='cardStyle']")?.replaceChildren(strings.cardStyle);
+            document.querySelector("[data-desktop-i18n='cardStyleHint']")?.replaceChildren(strings.cardStyleHint);
             const chooseButton = document.getElementById("desktopChooseBackground");
             if (chooseButton) chooseButton.textContent = strings.choosePhoto;
             const resetButton = document.getElementById("desktopResetBackground");
@@ -1357,6 +1371,23 @@ window.serverDashboard = {
             html.xuanrealm-desktop .topbar button,
             html.xuanrealm-desktop .topbar a,
             html.xuanrealm-desktop .topbar-actions { -webkit-app-region: no-drag; }
+            html.xuanrealm-desktop.card-transparent .server-card,
+            html.xuanrealm-desktop.card-transparent .favorite-map-card {
+                background: rgba(23,25,26,.18);
+            }
+            html.xuanrealm-desktop.card-transparent .server-card .card-cover,
+            html.xuanrealm-desktop.card-transparent .favorite-map-card .card-cover {
+                background: transparent !important;
+            }
+            html.xuanrealm-desktop.card-transparent .server-card .card-cover::before,
+            html.xuanrealm-desktop.card-transparent .server-card .card-cover::after,
+            html.xuanrealm-desktop.card-transparent .favorite-map-card .card-cover::before,
+            html.xuanrealm-desktop.card-transparent .favorite-map-card .card-cover::after {
+                display: none;
+            }
+            html.xuanrealm-desktop.card-transparent .server-card .card-content {
+                background: rgba(23,25,26,.12);
+            }
             .desktop-settings-button { width:100%; height:38px; margin:8px 0 0; border:1px solid #303534; border-radius:6px; background:#17191a; color:#bdc3bd; cursor:pointer; }
             .desktop-settings-button:hover { background:#20231f; color:#eef0e9; }
             .desktop-settings-dialog { width:min(460px,calc(100vw - 32px)); border:1px solid #3a403b; border-radius:10px; background:#17191a; color:#e9ede6; padding:0; }
@@ -1460,6 +1491,13 @@ window.serverDashboard = {
                             <option value="exit" data-desktop-i18n-option="closeAndExit">直接退出</option>
                         </select>
                     </div>
+                    <div class="desktop-setting-row">
+                        <div><strong data-desktop-i18n="cardStyle">卡片样式</strong><small data-desktop-i18n="cardStyleHint">选择服务器卡片的显示效果</small></div>
+                        <select id="desktopCardStyle">
+                            <option value="original" data-desktop-i18n-option="cardOriginal">原样</option>
+                            <option value="transparent" data-desktop-i18n-option="cardTransparent">透明</option>
+                        </select>
+                    </div>
                     <div>
                         <strong data-desktop-i18n="background">自定义背景照片</strong>
                         <small data-desktop-i18n="backgroundHint">支持 JPG、JPEG 或 PNG</small>
@@ -1503,6 +1541,19 @@ window.serverDashboard = {
         closeBehavior.addEventListener("change", () => {
             if (typeof desktop.setCloseBehavior === "function") {
                 desktop.setCloseBehavior(closeBehavior.value);
+            }
+        });
+
+        const applyCardStyle = (style) => {
+            document.documentElement.classList.toggle("card-transparent", style === "transparent");
+        };
+        const cardStyle = document.getElementById("desktopCardStyle");
+        cardStyle.value = settings.cardStyle === "transparent" ? "transparent" : "original";
+        applyCardStyle(cardStyle.value);
+        cardStyle.addEventListener("change", () => {
+            applyCardStyle(cardStyle.value);
+            if (typeof desktop.setCardStyle === "function") {
+                desktop.setCardStyle(cardStyle.value);
             }
         });
 

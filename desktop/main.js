@@ -155,6 +155,7 @@ ipcMain.handle("desktop:get-settings", () => {
   return {
     startup: Boolean(settings.startup),
     closeBehavior: settings.closeBehavior === "exit" ? "exit" : "tray",
+    cardStyle: settings.cardStyle === "transparent" ? "transparent" : "original",
     backgroundData: getBackgroundData(settings.backgroundPath)
   };
 });
@@ -172,6 +173,13 @@ ipcMain.handle("desktop:set-close-behavior", (_event, behavior) => {
   settings.closeBehavior = behavior === "exit" ? "exit" : "tray";
   saveDesktopSettings(settings);
   return settings.closeBehavior;
+});
+
+ipcMain.handle("desktop:set-card-style", (_event, style) => {
+  const settings = loadDesktopSettings();
+  settings.cardStyle = style === "transparent" ? "transparent" : "original";
+  saveDesktopSettings(settings);
+  return settings.cardStyle;
 });
 
 ipcMain.handle("desktop:choose-background", async () => {
